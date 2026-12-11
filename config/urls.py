@@ -13,7 +13,7 @@ urlpatterns = [
     path('examinations/', include('examinations.urls')),
     path('results/', include('results.urls')),
     path('teachers/', include('teachers.urls')),
-    path('proctoring/', include('proctoring.urls')),
+    #path('proctoring/', include('proctoring.urls')),
 ]
 
 # Serve uploaded media files during development

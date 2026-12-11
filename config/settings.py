@@ -49,7 +49,7 @@ INSTALLED_APPS = [
     'dashboard',
     'teachers',
         # New security application
-    'proctoring',
+    # 'proctoring',
 ]
 
 MIDDLEWARE = [
