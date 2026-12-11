@@ -1,0 +1,8 @@
+Django
+psycopg2-binary
+dj-database-url
+python-decouple
+gunicorn
+whitenoise
+Pillow
+boto3
