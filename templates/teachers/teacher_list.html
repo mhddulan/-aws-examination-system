@@ -1,0 +1,496 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Teacher Management | AWS Examination System{% endblock %}
+
+{% block extra_css %}
+
+<style>
+
+    .topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 28px;
+    }
+
+    .topbar h3 {
+        font-size: 23px;
+        font-weight: 700;
+        margin-bottom: 5px;
+    }
+
+    .muted {
+        color: #999;
+        font-size: 12px;
+    }
+
+    /* Statistics */
+
+    .stat-card {
+        border: none;
+        border-radius: 13px;
+        padding: 20px;
+        min-height: 125px;
+        transition: .2s;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-4px);
+    }
+
+    .stat-purple { background: #f0e5ff; }
+    .stat-blue { background: #e1f4ff; }
+    .stat-green { background: #e7faed; }
+
+    .stat-title {
+        font-size: 12px;
+        color: #777;
+    }
+
+    .stat-number {
+        font-size: 27px;
+        font-weight: 800;
+        margin-top: 8px;
+        color: #25213a;
+    }
+
+    .stat-icon {
+        float: right;
+        font-size: 27px;
+    }
+
+    /* Content */
+
+    .content-card {
+        background: white;
+        border: none;
+        border-radius: 13px;
+        padding: 22px;
+        box-shadow: 0 3px 15px #00000005;
+    }
+
+    .section-title {
+        font-size: 16px;
+        font-weight: 700;
+        margin-bottom: 5px;
+    }
+
+    .section-subtitle {
+        color: #999;
+        font-size: 11px;
+    }
+
+    /* Buttons */
+
+    .btn-add {
+        background: #7626d7;
+        color: white;
+        border: none;
+        padding: 10px 17px;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .btn-add:hover {
+        background: #5f1bb3;
+        color: white;
+    }
+
+    .btn-edit {
+        background: #f0e5ff;
+        color: #7626d7;
+        border: none;
+        font-size: 11px;
+        padding: 7px 12px;
+        border-radius: 6px;
+    }
+
+    .btn-edit:hover {
+        background: #7626d7;
+        color: white;
+    }
+
+    .btn-deactivate {
+        background: #ffe8e8;
+        color: #dc3545;
+        border: none;
+        font-size: 11px;
+        padding: 7px 12px;
+        border-radius: 6px;
+    }
+
+    .btn-activate {
+        background: #e4f9ec;
+        color: #229b52;
+        border: none;
+        font-size: 11px;
+        padding: 7px 12px;
+        border-radius: 6px;
+    }
+
+    /* Table */
+
+    .table {
+        font-size: 12px;
+        vertical-align: middle;
+    }
+
+    .table thead th {
+        color: #999;
+        background: #faf9fc;
+        font-size: 10px;
+        font-weight: 600;
+        border-bottom: 1px solid #eee;
+        padding: 14px 10px;
+        white-space: nowrap;
+    }
+
+    .table tbody td {
+        padding: 15px 10px;
+    }
+
+    .teacher-name {
+        font-weight: 600;
+        color: #25213a;
+    }
+
+    .badge-green {
+        background: #e4f9ec;
+        color: #229b52;
+        padding: 7px 12px;
+        border-radius: 20px;
+    }
+
+    .badge-red {
+        background: #ffe8e8;
+        color: #dc3545;
+        padding: 7px 12px;
+        border-radius: 20px;
+    }
+
+    .badge-purple {
+        background: #f0e5ff;
+        color: #7626d7;
+        padding: 6px 10px;
+        border-radius: 15px;
+        display: inline-block;
+        margin: 2px;
+    }
+
+    .search-box {
+        max-width: 320px;
+    }
+
+    .search-box .form-control {
+        font-size: 12px;
+    }
+
+    @media(max-width: 650px) {
+        .topbar {
+            align-items: flex-start;
+            gap: 15px;
+            flex-direction: column;
+        }
+    }
+
+</style>
+
+{% endblock %}
+
+
+{% block content %}
+
+<!-- HEADER -->
+
+<div class="topbar">
+
+    <div>
+
+        <h3>Teacher Management</h3>
+
+        <p class="muted mb-0">
+            Manage teachers and assigned subjects.
+        </p>
+
+    </div>
+
+    <a href="{% url 'teacher_add' %}" class="btn-add">
+        <i class="bi bi-plus-circle me-1"></i>
+        Add Teacher
+    </a>
+
+</div>
+
+
+<!-- MESSAGES -->
+
+{% if messages %}
+
+    {% for message in messages %}
+
+        <div class="alert alert-{{ message.tags|default:'success' }} alert-dismissible fade show">
+
+            {{ message }}
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
+
+        </div>
+
+    {% endfor %}
+
+{% endif %}
+
+
+<!-- STATISTICS -->
+
+<div class="row g-3 mb-4">
+
+    <div class="col-md-4">
+
+        <div class="stat-card stat-purple">
+
+            <span class="stat-icon">👨‍🏫</span>
+
+            <div class="stat-title">
+                Total Teachers
+            </div>
+
+            <div class="stat-number">
+                {{ teachers|length }}
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div class="col-md-4">
+
+        <div class="stat-card stat-green">
+
+            <span class="stat-icon">✅</span>
+
+            <div class="stat-title">
+                Active Teachers
+            </div>
+
+            <div class="stat-number">
+                {{ active_count|default:"0" }}
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div class="col-md-4">
+
+        <div class="stat-card stat-blue">
+
+            <span class="stat-icon">👥</span>
+
+            <div class="stat-title">
+                Inactive Teachers
+            </div>
+
+            <div class="stat-number">
+                {{ inactive_count|default:"0" }}
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- TEACHER TABLE -->
+
+<div class="content-card">
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+
+        <div>
+
+            <h5 class="section-title">
+                Registered Teachers
+            </h5>
+
+            <p class="section-subtitle mb-0">
+                Complete teacher information and subject assignments
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <div class="table-responsive">
+
+        <table class="table table-hover">
+
+            <thead>
+
+                <tr>
+                    <th>EMPLOYEE ID</th>
+                    <th>TEACHER NAME</th>
+                    <th>EMAIL</th>
+                    <th>DEPARTMENT</th>
+                    <th>SUBJECTS</th>
+                    <th>STATUS</th>
+                    <th>ACTIONS</th>
+                </tr>
+
+            </thead>
+
+
+            <tbody>
+
+                {% for teacher in teachers %}
+
+                <tr>
+
+                    <td class="fw-semibold">
+                        {{ teacher.employee_id }}
+                    </td>
+
+
+                    <td class="teacher-name">
+
+                        <i class="bi bi-person-circle me-1 text-secondary"></i>
+
+                        {{ teacher.user.get_full_name|default:teacher.user.username }}
+
+                    </td>
+
+
+                    <td>
+                        {{ teacher.user.email }}
+                    </td>
+
+
+                    <td>
+                        {{ teacher.department|default:"-" }}
+                    </td>
+
+
+                    <td>
+
+                        {% for subject in teacher.subjects.all %}
+
+                            <span class="badge-purple">
+                                {{ subject.name }}
+                            </span>
+
+                        {% empty %}
+
+                            <span class="text-muted">
+                                Not assigned
+                            </span>
+
+                        {% endfor %}
+
+                    </td>
+
+
+                    <td>
+
+                        {% if teacher.is_active %}
+
+                            <span class="badge-green">
+                                Active
+                            </span>
+
+                        {% else %}
+
+                            <span class="badge-red">
+                                Inactive
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+
+                    <td>
+
+                        <div class="d-flex gap-2">
+
+                            <a href="{% url 'teacher_edit' teacher.pk %}"
+                               class="btn-edit text-decoration-none">
+
+                                <i class="bi bi-pencil-square"></i>
+                                Edit
+
+                            </a>
+
+
+                            <form method="POST"
+                                  action="{% url 'teacher_toggle_status' teacher.pk %}">
+
+                                {% csrf_token %}
+
+                                {% if teacher.is_active %}
+
+                                    <button type="submit"
+                                            class="btn-deactivate">
+
+                                        <i class="bi bi-person-dash"></i>
+                                        Deactivate
+
+                                    </button>
+
+                                {% else %}
+
+                                    <button type="submit"
+                                            class="btn-activate">
+
+                                        <i class="bi bi-person-check"></i>
+                                        Activate
+
+                                    </button>
+
+                                {% endif %}
+
+                            </form>
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+
+                {% empty %}
+
+                <tr>
+
+                    <td colspan="7" class="text-center py-5">
+
+                        <i class="bi bi-person-workspace fs-1 text-secondary"></i>
+
+                        <p class="mt-2 mb-0 text-muted">
+                            No teachers registered yet.
+                        </p>
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}

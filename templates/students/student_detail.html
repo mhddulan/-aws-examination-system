@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="container-fluid py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>Student Details</h2>
+            <p class="text-muted">Complete student information</p>
+        </div>
+
+        <a href="{% url 'student_list' %}"
+           class="btn btn-outline-secondary">
+            Back to Students
+        </a>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-body p-4">
+
+            <h4 class="mb-4">{{ student.user.get_full_name|default:student.user.username }}</h4>
+
+            <div class="row g-4">
+
+                <div class="col-md-6">
+                    <strong>Full Name</strong>
+                    <p>{{ student.user.get_full_name|default:"Not provided" }}</p>
+                </div>
+
+                <div class="col-md-6">
+                    <strong>Username</strong>
+                    <p>{{ student.user.username }}</p>
+                </div>
+
+                <div class="col-md-6">
+                    <strong>Email</strong>
+                    <p>{{ student.user.email|default:"Not provided" }}</p>
+                </div>
+
+                <div class="col-md-6">
+                    <strong>Register Number</strong>
+                    <p>{{ student.register_number }}</p>
+                </div>
+
+                <div class="col-md-6">
+                    <strong>Phone</strong>
+                    <p>{{ student.phone }}</p>
+                </div>
+
+                <div class="col-md-6">
+                    <strong>Date of Birth</strong>
+                    <p>{{ student.date_of_birth|default:"Not provided" }}</p>
+                </div>
+
+                <div class="col-md-12">
+                    <strong>Address</strong>
+                    <p>{{ student.address|default:"Not provided" }}</p>
+                </div>
+
+                <div class="col-md-6">
+                    <strong>Account Status</strong>
+                    <p>
+                        {% if student.user.is_active %}
+                            <span class="badge bg-success">Active</span>
+                        {% else %}
+                            <span class="badge bg-danger">Inactive</span>
+                        {% endif %}
+                    </p>
+                </div>
+
+                <div class="col-md-6">
+                    <strong>Created By</strong>
+                    <p>
+                        {{ student.created_by.username|default:"Not available" }}
+                    </p>
+                </div>
+
+                <div class="col-md-6">
+                    <strong>Created Date</strong>
+                    <p>{{ student.created_at|date:"d M Y" }}</p>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

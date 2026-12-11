@@ -1,0 +1,471 @@
+```html
+{% extends 'base.html' %}
+
+{% block title %}Available Examinations | ExamPortal{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-heading {
+        margin-bottom: 25px;
+    }
+
+    .page-heading h2 {
+        color: #25213a;
+        font-size: 25px;
+        font-weight: 700;
+    }
+
+    .page-heading p {
+        color: #999;
+        font-size: 14px;
+        margin-bottom: 0;
+    }
+
+    .btn-purple {
+        background: #7626d7;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        padding: 9px 17px;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .btn-purple:hover {
+        background: #5f1caf;
+        color: white;
+    }
+
+    .exam-card {
+        background: white;
+        border: none;
+        border-radius: 14px;
+        box-shadow: 0 3px 15px rgba(40, 20, 70, 0.06);
+        transition: 0.2s ease;
+        height: 100%;
+    }
+
+    .exam-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 7px 20px rgba(40, 20, 70, 0.10);
+    }
+
+    .exam-card .card-body {
+        padding: 23px;
+    }
+
+    .exam-icon {
+        width: 45px;
+        height: 45px;
+        background: #f0e5ff;
+        color: #7626d7;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 21px;
+        margin-bottom: 16px;
+    }
+
+    .exam-title {
+        color: #25213a;
+        font-size: 17px;
+        font-weight: 700;
+        margin-bottom: 17px;
+    }
+
+    .exam-info {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        font-size: 13px;
+        margin-bottom: 13px;
+        color: #777;
+    }
+
+    .exam-info strong {
+        color: #39334d;
+        font-weight: 600;
+    }
+
+    .exam-info span {
+        text-align: right;
+    }
+
+    .exam-divider {
+        border-color: #eeeaf5;
+        margin: 17px 0;
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .status-upcoming {
+        background: #fff0d6;
+        color: #a56b00;
+    }
+
+    .status-active {
+        background: #e2f8e9;
+        color: #218548;
+    }
+
+    .status-expired {
+        background: #ffe5e5;
+        color: #c43d3d;
+    }
+
+    .status-submitted {
+        background: #e2f8e9;
+        color: #218548;
+    }
+
+    .exam-action {
+        width: 100%;
+        border-radius: 8px;
+        padding: 10px;
+        font-size: 13px;
+        font-weight: 600;
+        margin-top: 14px;
+    }
+
+    .btn-start {
+        background: #7626d7;
+        color: white;
+        border: none;
+        text-decoration: none;
+        display: block;
+        text-align: center;
+    }
+
+    .btn-start:hover {
+        background: #5f1caf;
+        color: white;
+    }
+
+    .btn-disabled {
+        background: #f0eef4;
+        color: #999;
+        border: none;
+        cursor: not-allowed;
+    }
+
+    .btn-confirm {
+        background: #e9ddff;
+        color: #7626d7;
+        border: 1px solid #d7c1ff;
+    }
+
+    .btn-confirm:hover {
+        background: #7626d7;
+        color: white;
+    }
+
+    .btn-confirmed {
+        background: #e2f8e9;
+        color: #218548;
+        border: 1px solid #b8e8c7;
+    }
+
+    .empty-box {
+        background: white;
+        border-radius: 14px;
+        padding: 55px 20px;
+        text-align: center;
+        box-shadow: 0 3px 15px rgba(40, 20, 70, 0.05);
+    }
+
+    .empty-icon {
+        width: 65px;
+        height: 65px;
+        background: #f0e5ff;
+        color: #7626d7;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 27px;
+        margin: 0 auto 18px;
+    }
+
+    .empty-box h5 {
+        color: #25213a;
+        font-weight: 700;
+    }
+
+    .empty-box p {
+        color: #999;
+        font-size: 13px;
+    }
+
+    @media (max-width: 576px) {
+        .page-heading {
+            align-items: flex-start !important;
+            flex-direction: column;
+            gap: 15px;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="container-fluid">
+
+    <!-- Page Header -->
+
+    <div class="page-heading d-flex justify-content-between align-items-center">
+
+        <div>
+            <h2>Available Examinations</h2>
+            <p>View your upcoming and active examinations.</p>
+        </div>
+
+        <a href="{% url 'student_dashboard' %}" class="btn btn-purple">
+            <i class="bi bi-arrow-left me-1"></i>
+            Back to Dashboard
+        </a>
+
+    </div>
+
+
+    <!-- Examination Cards -->
+
+    <div class="row">
+
+        {% for exam in exams %}
+
+        <div class="col-md-6 col-xl-4 mb-4">
+
+            <div class="card exam-card">
+
+                <div class="card-body">
+
+                    <!-- Exam Icon -->
+
+                    <div class="exam-icon">
+                        <i class="bi bi-journal-text"></i>
+                    </div>
+
+
+                    <!-- Exam Title -->
+
+                    <h5 class="exam-title">
+                        {{ exam.title }}
+                    </h5>
+
+
+                    <!-- Subject -->
+
+                    <div class="exam-info">
+                        <strong>
+                            <i class="bi bi-book me-1"></i> Subject
+                        </strong>
+                        <span>{{ exam.subject.name }}</span>
+                    </div>
+
+
+                    <!-- Duration -->
+
+                    <div class="exam-info">
+                        <strong>
+                            <i class="bi bi-clock me-1"></i> Duration
+                        </strong>
+                        <span>{{ exam.duration }} minutes</span>
+                    </div>
+
+
+                    <!-- Total Marks -->
+
+                    <div class="exam-info">
+                        <strong>
+                            <i class="bi bi-award me-1"></i> Total Marks
+                        </strong>
+                        <span>{{ exam.total_marks }}</span>
+                    </div>
+
+
+                    <!-- Start Time -->
+
+                    <div class="exam-info">
+                        <strong>
+                            <i class="bi bi-calendar-event me-1"></i> Start
+                        </strong>
+                        <span>
+                            {{ exam.start_time|date:"d M Y, h:i A" }}
+                        </span>
+                    </div>
+
+
+                    <!-- End Time -->
+
+                    <div class="exam-info">
+                        <strong>
+                            <i class="bi bi-calendar-check me-1"></i> End
+                        </strong>
+                        <span>
+                            {{ exam.end_time|date:"d M Y, h:i A" }}
+                        </span>
+                    </div>
+
+
+                    <hr class="exam-divider">
+
+
+                    <!-- Confirmation Status -->
+
+                    {% if exam.is_submitted %}
+
+                        <button class="exam-action btn-confirmed" disabled>
+                            <i class="bi bi-check-circle me-1"></i>
+                            Examination Submitted
+                        </button>
+
+                    {% elif current_time >= exam.end_time %}
+
+                        <button class="exam-action btn-disabled" disabled>
+                            <i class="bi bi-x-circle me-1"></i>
+                            Examination Closed
+                        </button>
+
+                    {% elif exam.is_confirmed %}
+
+                        <button class="exam-action btn-confirmed" disabled>
+                            <i class="bi bi-check-circle me-1"></i>
+                            Participation Confirmed
+                        </button>
+
+                    {% else %}
+
+                        <form method="POST"
+                              action="{% url 'confirm_exam' exam.id %}">
+
+                            {% csrf_token %}
+
+                            <button type="submit"
+                                    class="exam-action btn-confirm">
+
+                                <i class="bi bi-check-circle me-1"></i>
+                                Confirm Participation
+
+                            </button>
+
+                        </form>
+
+                    {% endif %}
+
+
+                    <!-- Examination Schedule -->
+
+                    <div class="mt-3">
+
+                        {% if exam.is_submitted %}
+
+                            <span class="status-badge status-submitted">
+                                <i class="bi bi-check-circle me-1"></i>
+                                Submitted
+                            </span>
+
+                            <button class="exam-action btn-confirmed" disabled>
+                                Examination Completed
+                            </button>
+
+
+                        {% elif current_time >= exam.end_time %}
+
+                            <span class="status-badge status-expired">
+                                <i class="bi bi-x-circle me-1"></i>
+                                Expired
+                            </span>
+
+                            <button class="exam-action btn-disabled" disabled>
+                                Examination Closed
+                            </button>
+
+
+                        {% elif current_time < exam.start_time %}
+
+                            <span class="status-badge status-upcoming">
+                                <i class="bi bi-hourglass-split me-1"></i>
+                                Upcoming
+                            </span>
+
+                            <button class="exam-action btn-disabled" disabled>
+                                Not Started Yet
+                            </button>
+
+
+                        {% elif exam.is_confirmed %}
+
+                            <span class="status-badge status-active">
+                                <i class="bi bi-check-circle me-1"></i>
+                                Active
+                            </span>
+
+                            <a href="{% url 'exam_instructions' exam.id %}"
+                               class="btn exam-action btn-start">
+
+                                <i class="bi bi-play-circle me-1"></i>
+                                Start Examination
+
+                            </a>
+
+
+                        {% else %}
+
+                            <span class="status-badge status-upcoming">
+                                Not Confirmed
+                            </span>
+
+                            <button class="exam-action btn-disabled" disabled>
+                                Confirm Participation First
+                            </button>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        {% empty %}
+
+        <!-- No Examinations -->
+
+        <div class="col-12">
+
+            <div class="empty-box">
+
+                <div class="empty-icon">
+                    <i class="bi bi-journal-x"></i>
+                </div>
+
+                <h5>No Examinations Available</h5>
+
+                <p class="mb-0">
+                    There are currently no published examinations.
+                </p>
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}
+```

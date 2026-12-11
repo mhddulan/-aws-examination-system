@@ -1,0 +1,457 @@
+{% extends 'base.html' %}
+
+{% block title %}Results & Analytics | ExamPortal{% endblock %}
+
+{% block extra_css %}
+<style>
+    .dashboard-heading {
+        margin-bottom: 25px;
+    }
+
+    .dashboard-heading h2 {
+        color: #25213a;
+        font-size: 25px;
+        font-weight: 700;
+    }
+
+    .dashboard-heading p {
+        color: #999;
+        font-size: 13px;
+    }
+
+    .stat-card {
+        background: white;
+        border: none;
+        border-radius: 14px;
+        padding: 22px;
+        min-height: 155px;
+        box-shadow: 0 3px 15px rgba(40, 20, 70, 0.05);
+        transition: 0.2s;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-4px);
+    }
+
+    .stat-icon {
+        width: 43px;
+        height: 43px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        margin-bottom: 13px;
+    }
+
+    .icon-purple {
+        background: #f0e5ff;
+        color: #7626d7;
+    }
+
+    .icon-green {
+        background: #e7faed;
+        color: #269653;
+    }
+
+    .icon-red {
+        background: #ffe8e8;
+        color: #d34a4a;
+    }
+
+    .icon-blue {
+        background: #e1f4ff;
+        color: #2583b8;
+    }
+
+    .stat-title {
+        color: #888;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .stat-number {
+        color: #25213a;
+        font-size: 27px;
+        font-weight: 800;
+        margin-top: 7px;
+    }
+
+    .section-card {
+        background: white;
+        border: none;
+        border-radius: 14px;
+        box-shadow: 0 3px 15px rgba(40, 20, 70, 0.05);
+        margin-bottom: 25px;
+    }
+
+    .section-card .card-body {
+        padding: 23px;
+    }
+
+    .section-title {
+        color: #25213a;
+        font-size: 16px;
+        font-weight: 700;
+        margin-bottom: 18px;
+    }
+
+    .analytics-table {
+        font-size: 12px;
+        vertical-align: middle;
+        white-space: nowrap;
+    }
+
+    .analytics-table thead th {
+        background: #f8f5fc;
+        color: #888;
+        font-size: 10px;
+        font-weight: 700;
+        padding: 14px;
+        border-bottom: 1px solid #eeeaf5;
+    }
+
+    .analytics-table tbody td {
+        padding: 14px;
+        color: #555;
+        border-bottom: 1px solid #f2eff6;
+    }
+
+    .student-name {
+        color: #25213a;
+        font-weight: 600;
+    }
+
+    .percentage-value {
+        color: #7626d7;
+        font-weight: 700;
+    }
+
+    .status-badge {
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 10px;
+        font-weight: 700;
+    }
+
+    .pass-badge {
+        background: #e7faed;
+        color: #218548;
+    }
+
+    .fail-badge {
+        background: #ffe8e8;
+        color: #c43d3d;
+    }
+
+    .btn-download {
+        background: #f0e5ff;
+        color: #7626d7;
+        border: none;
+        border-radius: 7px;
+        padding: 7px 11px;
+        font-size: 11px;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+    .btn-download:hover {
+        background: #7626d7;
+        color: white;
+    }
+
+    .empty-state {
+        padding: 30px 15px;
+        text-align: center;
+        color: #999;
+        font-size: 13px;
+    }
+
+    @media(max-width: 768px) {
+        .dashboard-heading h2 {
+            font-size: 21px;
+        }
+
+        .section-card .card-body {
+            padding: 15px;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="container-fluid">
+
+    <!-- Dashboard Heading -->
+    <div class="dashboard-heading">
+
+        <h2>
+            <i class="bi bi-bar-chart-line me-2" style="color:#7626d7;"></i>
+            Results & Analytics
+        </h2>
+
+        <p class="mb-0">
+            Welcome, {{ request.user.get_full_name|default:request.user.username }}.
+            Monitor student examination performance.
+        </p>
+
+    </div>
+
+
+    <!-- Statistics -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-6 col-xl-3">
+
+            <div class="stat-card">
+
+                <div class="stat-icon icon-purple">
+                    <i class="bi bi-clipboard-data"></i>
+                </div>
+
+                <div class="stat-title">Total Results</div>
+                <div class="stat-number">{{ total_results|default:0 }}</div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-6 col-xl-3">
+
+            <div class="stat-card">
+
+                <div class="stat-icon icon-green">
+                    <i class="bi bi-check-circle"></i>
+                </div>
+
+                <div class="stat-title">Passed</div>
+                <div class="stat-number text-success">{{ pass_count|default:0 }}</div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-6 col-xl-3">
+
+            <div class="stat-card">
+
+                <div class="stat-icon icon-red">
+                    <i class="bi bi-x-circle"></i>
+                </div>
+
+                <div class="stat-title">Failed</div>
+                <div class="stat-number text-danger">{{ fail_count|default:0 }}</div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-6 col-xl-3">
+
+            <div class="stat-card">
+
+                <div class="stat-icon icon-blue">
+                    <i class="bi bi-percent"></i>
+                </div>
+
+                <div class="stat-title">Average Percentage</div>
+                <div class="stat-number">{{ average_percentage|default:0 }}%</div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Examination Performance -->
+    <div class="card section-card">
+
+        <div class="card-body">
+
+            <h5 class="section-title">
+                <i class="bi bi-graph-up me-2" style="color:#7626d7;"></i>
+                Examination Performance
+            </h5>
+
+            <div class="table-responsive">
+
+                <table class="table analytics-table table-hover mb-0">
+
+                    <thead>
+                        <tr>
+                            <th>EXAMINATION</th>
+                            <th>SUBJECT</th>
+                            <th>TOTAL RESULTS</th>
+                            <th>AVERAGE PERCENTAGE</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for exam in examination_performance %}
+
+                        <tr>
+
+                            <td>
+                                <strong>{{ exam.title }}</strong>
+                            </td>
+
+                            <td>{{ exam.subject.name }}</td>
+
+                            <td>{{ exam.result_count }}</td>
+
+                            <td>
+                                <span class="percentage-value">
+                                    {{ exam.average_score|default:0|floatformat:2 }}%
+                                </span>
+                            </td>
+
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+                            <td colspan="4">
+                                <div class="empty-state">
+                                    <i class="bi bi-clipboard-x fs-3 d-block mb-2"></i>
+                                    No examination results available.
+                                </div>
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Recent Student Results -->
+    <div class="card section-card">
+
+        <div class="card-body">
+
+            <h5 class="section-title">
+                <i class="bi bi-people me-2" style="color:#7626d7;"></i>
+                Recent Student Results
+            </h5>
+
+            <div class="table-responsive">
+
+                <table class="table analytics-table table-hover mb-0">
+
+                    <thead>
+                        <tr>
+                            <th>STUDENT</th>
+                            <th>EXAMINATION</th>
+                            <th>SUBJECT</th>
+                            <th>MARKS</th>
+                            <th>PERCENTAGE</th>
+                            <th>STATUS</th>
+                            <th>ACTION</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for result in results %}
+
+                        <tr>
+
+                            <td>
+                                <span class="student-name">
+                                    {{ result.attempt.student.username }}
+                                </span>
+                            </td>
+
+                            <td>
+                                {{ result.attempt.examination.title }}
+                            </td>
+
+                            <td>
+                                {{ result.attempt.examination.subject.name }}
+                            </td>
+
+                            <td>
+                                <strong>
+                                    {{ result.obtained_marks }}/{{ result.total_marks }}
+                                </strong>
+                            </td>
+
+                            <td>
+                                <span class="percentage-value">
+                                    {{ result.percentage }}%
+                                </span>
+                            </td>
+
+                            <td>
+
+                                {% if result.status == 'PASS' %}
+
+                                    <span class="status-badge pass-badge">
+                                        PASS
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="status-badge fail-badge">
+                                        FAIL
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                            <td>
+
+                                <a href="{% url 'download_result_pdf' result.id %}"
+                                   class="btn-download">
+
+                                    <i class="bi bi-download me-1"></i>
+                                    Download PDF
+
+                                </a>
+
+                            </td>
+
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+                            <td colspan="7">
+                                <div class="empty-state">
+                                    <i class="bi bi-inbox fs-3 d-block mb-2"></i>
+                                    No student results available.
+                                </div>
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

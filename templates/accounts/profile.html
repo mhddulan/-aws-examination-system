@@ -1,0 +1,268 @@
+{% extends 'base.html' %}
+
+{% block title %}My Profile | ExamPortal{% endblock %}
+
+{% block extra_css %}
+<style>
+    .profile-header {
+        margin-bottom: 25px;
+    }
+
+    .profile-header h2 {
+        font-size: 25px;
+        font-weight: 700;
+        color: #25213a;
+    }
+
+    .profile-card {
+        background: white;
+        border-radius: 15px;
+        padding: 30px;
+        box-shadow: 0 3px 15px rgba(40, 20, 70, 0.05);
+    }
+
+    .profile-avatar {
+        width: 90px;
+        height: 90px;
+        background: #f0e5ff;
+        color: #7626d7;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 38px;
+        margin: 0 auto 15px;
+    }
+
+    .profile-name {
+        font-size: 21px;
+        font-weight: 700;
+        color: #25213a;
+    }
+
+    .profile-role {
+        display: inline-block;
+        background: #f0e5ff;
+        color: #7626d7;
+        padding: 7px 16px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .profile-details {
+        margin-top: 30px;
+    }
+
+    .profile-details h5 {
+        font-size: 16px;
+        font-weight: 700;
+        margin-bottom: 15px;
+        color: #25213a;
+    }
+
+    .detail-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 15px;
+        padding: 15px 5px;
+        border-bottom: 1px solid #f0edf5;
+        font-size: 13px;
+    }
+
+    .detail-label {
+        color: #888;
+        font-weight: 500;
+    }
+
+    .detail-value {
+        color: #25213a;
+        font-weight: 600;
+        text-align: right;
+        overflow-wrap: anywhere;
+    }
+
+    .subject-badge {
+        display: inline-block;
+        background: #f0e5ff;
+        color: #7626d7;
+        padding: 5px 10px;
+        margin: 3px;
+        border-radius: 15px;
+        font-size: 11px;
+    }
+
+    .btn-profile {
+        background: #7626d7;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 8px;
+        font-size: 13px;
+    }
+
+    .btn-profile:hover {
+        background: #5f1bb3;
+        color: white;
+    }
+
+    @media(max-width: 576px) {
+        .profile-card {
+            padding: 20px 15px;
+        }
+
+        .detail-row {
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .detail-value {
+            text-align: left;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="container-fluid">
+
+    <div class="profile-header">
+        <h2>My Profile</h2>
+        <p class="text-muted">View your account information.</p>
+    </div>
+
+    <div class="profile-card">
+
+        <!-- Profile Header -->
+        <div class="text-center">
+
+            <div class="profile-avatar">
+                <i class="bi bi-person-fill"></i>
+            </div>
+
+            <h4 class="profile-name">
+                {{ request.user.get_full_name|default:request.user.username }}
+            </h4>
+
+            <p class="text-muted small">
+                {{ request.user.email }}
+            </p>
+
+            <span class="profile-role">
+                {{ profile_type }}
+            </span>
+
+        </div>
+
+
+        <!-- Account Information -->
+        <div class="profile-details">
+
+            <h5>
+                <i class="bi bi-person-circle me-2 text-primary"></i>
+                Account Information
+            </h5>
+
+            <div class="detail-row">
+                <span class="detail-label">Username</span>
+                <span class="detail-value">{{ request.user.username }}</span>
+            </div>
+
+            <div class="detail-row">
+                <span class="detail-label">First Name</span>
+                <span class="detail-value">{{ request.user.first_name|default:"Not provided" }}</span>
+            </div>
+
+            <div class="detail-row">
+                <span class="detail-label">Last Name</span>
+                <span class="detail-value">{{ request.user.last_name|default:"Not provided" }}</span>
+            </div>
+
+            <div class="detail-row">
+                <span class="detail-label">Email</span>
+                <span class="detail-value">{{ request.user.email|default:"Not provided" }}</span>
+            </div>
+
+            <div class="detail-row">
+                <span class="detail-label">Phone</span>
+                <span class="detail-value">{{ profile.phone|default:"Not provided" }}</span>
+            </div>
+
+
+            <!-- Student Details -->
+            {% if profile_type == 'STUDENT' %}
+
+                <div class="detail-row">
+                    <span class="detail-label">Register Number</span>
+                    <span class="detail-value">
+                        {{ profile.register_number|default:"Not provided" }}
+                    </span>
+                </div>
+
+                <div class="detail-row">
+                    <span class="detail-label">Date of Birth</span>
+                    <span class="detail-value">
+                        {{ profile.date_of_birth|date:"d M Y"|default:"Not provided" }}
+                    </span>
+                </div>
+
+                <div class="detail-row">
+                    <span class="detail-label">Address</span>
+                    <span class="detail-value">
+                        {{ profile.address|default:"Not provided" }}
+                    </span>
+                </div>
+
+            {% endif %}
+
+
+            <!-- Teacher Details -->
+            {% if profile_type == 'TEACHER' %}
+
+                <div class="detail-row">
+                    <span class="detail-label">Employee ID</span>
+                    <span class="detail-value">
+                        {{ profile.employee_id|default:"Not provided" }}
+                    </span>
+                </div>
+
+                <div class="detail-row">
+                    <span class="detail-label">Qualification</span>
+                    <span class="detail-value">
+                        {{ profile.qualification|default:"Not provided" }}
+                    </span>
+                </div>
+
+                <div class="detail-row">
+                    <span class="detail-label">Department</span>
+                    <span class="detail-value">
+                        {{ profile.department|default:"Not provided" }}
+                    </span>
+                </div>
+
+                <div class="detail-row">
+                    <span class="detail-label">Assigned Subjects</span>
+                    <span class="detail-value">
+
+                        {% for subject in profile.subjects.all %}
+                            <span class="subject-badge">
+                                {{ subject.name }}
+                            </span>
+                        {% empty %}
+                            Not assigned
+                        {% endfor %}
+
+                    </span>
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

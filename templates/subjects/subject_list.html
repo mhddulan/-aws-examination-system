@@ -1,0 +1,463 @@
+
+{% extends 'base.html' %}
+
+{% block title %}My Subjects | AWS Examination System{% endblock %}
+
+{% block extra_css %}
+
+<style>
+    .topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 28px;
+    }
+
+    .topbar h3 {
+        font-size: 23px;
+        font-weight: 700;
+        margin-bottom: 5px;
+        color: #25213a;
+    }
+
+    .muted {
+        color: #999;
+        font-size: 12px;
+    }
+
+    /* Statistics */
+
+    .stat-card {
+        border: none;
+        border-radius: 13px;
+        padding: 20px;
+        min-height: 125px;
+        transition: .2s;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-4px);
+    }
+
+    .stat-purple { background: #f0e5ff; }
+    .stat-blue { background: #e1f4ff; }
+    .stat-orange { background: #fff0e8; }
+
+    .stat-title {
+        font-size: 12px;
+        color: #777;
+    }
+
+    .stat-number {
+        font-size: 27px;
+        font-weight: 800;
+        margin-top: 8px;
+        color: #25213a;
+    }
+
+    .stat-icon {
+        float: right;
+        font-size: 27px;
+    }
+
+    /* Content */
+
+    .content-card {
+        background: white;
+        border: none;
+        border-radius: 13px;
+        padding: 22px;
+        box-shadow: 0 3px 15px #00000005;
+    }
+
+    .section-title {
+        font-size: 16px;
+        font-weight: 700;
+        margin-bottom: 5px;
+    }
+
+    .section-subtitle {
+        color: #999;
+        font-size: 11px;
+    }
+
+    /* Buttons */
+
+    .btn-add {
+        background: #7626d7;
+        color: white;
+        border: none;
+        padding: 10px 17px;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .btn-add:hover {
+        background: #5f1bb3;
+        color: white;
+    }
+
+    .btn-view {
+        background: #f0e5ff;
+        color: #7626d7;
+        border: none;
+        padding: 7px 12px;
+        border-radius: 6px;
+        font-size: 11px;
+        text-decoration: none;
+    }
+
+    .btn-view:hover {
+        background: #7626d7;
+        color: white;
+    }
+
+    .btn-edit {
+        background: #e1f4ff;
+        color: #0876ad;
+        border: none;
+        padding: 7px 12px;
+        border-radius: 6px;
+        font-size: 11px;
+        text-decoration: none;
+    }
+
+    .btn-edit:hover {
+        background: #0876ad;
+        color: white;
+    }
+
+    .btn-delete {
+        background: #ffe8e8;
+        color: #dc3545;
+        border: none;
+        padding: 7px 12px;
+        border-radius: 6px;
+        font-size: 11px;
+        text-decoration: none;
+    }
+
+    .btn-delete:hover {
+        background: #dc3545;
+        color: white;
+    }
+
+    /* Table */
+
+    .table {
+        font-size: 12px;
+        vertical-align: middle;
+    }
+
+    .table thead th {
+        color: #999;
+        background: #faf9fc;
+        font-size: 10px;
+        font-weight: 600;
+        border-bottom: 1px solid #eee;
+        padding: 14px 10px;
+        white-space: nowrap;
+    }
+
+    .table tbody td {
+        padding: 15px 10px;
+    }
+
+    .subject-name {
+        font-weight: 600;
+        color: #25213a;
+    }
+
+    .subject-code {
+        background: #f0e5ff;
+        color: #7626d7;
+        padding: 6px 10px;
+        border-radius: 15px;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    .search-box {
+        max-width: 350px;
+    }
+
+    .search-box .form-control {
+        font-size: 12px;
+        border-radius: 8px 0 0 8px;
+    }
+
+    .search-box .btn {
+        background: #7626d7;
+        color: white;
+        font-size: 12px;
+        border-radius: 0 8px 8px 0;
+    }
+
+    @media(max-width: 650px) {
+        .topbar {
+            align-items: flex-start;
+            gap: 15px;
+            flex-direction: column;
+        }
+    }
+</style>
+
+{% endblock %}
+
+
+{% block content %}
+
+<!-- HEADER -->
+
+<div class="topbar">
+
+    <div>
+        <h3>
+            {% if request.user.role == 'TEACHER' %}
+                My Subjects
+            {% else %}
+                Subject Management
+            {% endif %}
+        </h3>
+
+        <p class="muted mb-0">
+            View and manage academic subjects.
+        </p>
+    </div>
+
+    {% if request.user.role == 'ADMIN' %}
+        <a href="{% url 'subject_add' %}" class="btn-add">
+            <i class="bi bi-plus-circle me-1"></i>
+            Add Subject
+        </a>
+    {% endif %}
+
+</div>
+
+
+<!-- MESSAGES -->
+
+{% for message in messages %}
+    <div class="alert alert-{{ message.tags|default:'success' }} alert-dismissible fade show">
+        {{ message }}
+
+        <button type="button"
+                class="btn-close"
+                data-bs-dismiss="alert">
+        </button>
+    </div>
+{% endfor %}
+
+
+<!-- STATISTICS -->
+
+<div class="row g-3 mb-4">
+
+    <div class="col-md-4">
+        <div class="stat-card stat-purple">
+
+            <span class="stat-icon">📚</span>
+
+            <div class="stat-title">
+                {% if request.user.role == 'TEACHER' %}
+                    Assigned Subjects
+                {% else %}
+                    Total Subjects
+                {% endif %}
+            </div>
+
+            <div class="stat-number">
+                {{ subjects|length }}
+            </div>
+
+        </div>
+    </div>
+
+
+    <div class="col-md-4">
+        <div class="stat-card stat-blue">
+
+            <span class="stat-icon">📖</span>
+
+            <div class="stat-title">
+                Subject Categories
+            </div>
+
+            <div class="stat-number">
+                {{ subjects|length }}
+            </div>
+
+        </div>
+    </div>
+
+
+    <div class="col-md-4">
+        <div class="stat-card stat-orange">
+
+            <span class="stat-icon">📝</span>
+
+            <div class="stat-title">
+                Academic Subjects
+            </div>
+
+            <div class="stat-number">
+                {{ subjects|length }}
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+
+<!-- SUBJECT TABLE -->
+
+<div class="content-card">
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+
+        <div>
+            <h5 class="section-title">
+                {% if request.user.role == 'TEACHER' %}
+                    My Assigned Subjects
+                {% else %}
+                    Registered Subjects
+                {% endif %}
+            </h5>
+
+            <p class="section-subtitle mb-0">
+                Complete list of available subjects
+            </p>
+        </div>
+
+
+        <!-- SEARCH -->
+
+        <form method="GET" class="search-box">
+
+            <div class="input-group">
+
+                <input type="text"
+                       name="search"
+                       class="form-control"
+                       placeholder="Search subject..."
+                       value="{{ search }}">
+
+                <button class="btn" type="submit">
+                    <i class="bi bi-search"></i>
+                    Search
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+
+    <!-- TABLE -->
+
+    <div class="table-responsive">
+
+        <table class="table table-hover">
+
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>SUBJECT NAME</th>
+                    <th>SUBJECT CODE</th>
+                    <th>DESCRIPTION</th>
+                    <th>ACTIONS</th>
+                </tr>
+            </thead>
+
+
+            <tbody>
+
+                {% for subject in subjects %}
+
+                <tr>
+
+                    <td class="text-muted">
+                        #{{ subject.id }}
+                    </td>
+
+
+                    <td class="subject-name">
+                        <i class="bi bi-book me-1 text-secondary"></i>
+                        {{ subject.name }}
+                    </td>
+
+
+                    <td>
+                        <span class="subject-code">
+                            {{ subject.subject_code }}
+                        </span>
+                    </td>
+
+
+                    <td>
+                        {{ subject.description|default:"-"|truncatewords:10 }}
+                    </td>
+
+
+                    <td>
+
+                        <div class="d-flex gap-2">
+
+                            <a href="{% url 'subject_detail' subject.id %}"
+                               class="btn-view">
+                                <i class="bi bi-eye"></i>
+                                View
+                            </a>
+
+                            {% if request.user.role == 'ADMIN' %}
+
+                                <a href="{% url 'subject_edit' subject.id %}"
+                                   class="btn-edit">
+                                    <i class="bi bi-pencil-square"></i>
+                                    Edit
+                                </a>
+
+                                <a href="{% url 'subject_delete' subject.id %}"
+                                   class="btn-delete">
+                                    <i class="bi bi-trash"></i>
+                                    Delete
+                                </a>
+
+                            {% endif %}
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="5" class="text-center py-5">
+
+                        <i class="bi bi-book fs-1 text-secondary"></i>
+
+                        <p class="mt-2 mb-0 text-muted">
+                            No subjects available.
+                        </p>
+
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}

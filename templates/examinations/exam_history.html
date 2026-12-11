@@ -1,0 +1,404 @@
+{% extends 'base.html' %}
+
+{% block title %}My Examination History | ExamPortal{% endblock %}
+
+{% block extra_css %}
+<style>
+    .history-header {
+        margin-bottom: 25px;
+    }
+
+    .history-header h2 {
+        color: #25213a;
+        font-size: 25px;
+        font-weight: 700;
+    }
+
+    .history-header p {
+        color: #999;
+        font-size: 14px;
+    }
+
+    .history-tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 25px;
+    }
+
+    .history-tabs a {
+        padding: 10px 16px;
+        border-radius: 9px;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: 0.2s ease;
+    }
+
+    .tab-active {
+        background: #7626d7;
+        color: white;
+    }
+
+    .tab-inactive {
+        background: white;
+        color: #7626d7;
+        border: 1px solid #e5d7f7;
+    }
+
+    .tab-inactive:hover {
+        background: #f0e5ff;
+        color: #7626d7;
+    }
+
+    .history-card {
+        background: white;
+        border: none;
+        border-radius: 14px;
+        box-shadow: 0 3px 15px rgba(40, 20, 70, 0.06);
+        margin-bottom: 16px;
+    }
+
+    .history-card .card-body {
+        padding: 22px;
+    }
+
+    .exam-icon {
+        width: 45px;
+        height: 45px;
+        border-radius: 12px;
+        background: #f0e5ff;
+        color: #7626d7;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 21px;
+        flex-shrink: 0;
+    }
+
+    .exam-title {
+        color: #25213a;
+        font-size: 17px;
+        font-weight: 700;
+        margin-bottom: 6px;
+    }
+
+    .exam-details {
+        color: #888;
+        font-size: 13px;
+        margin-bottom: 7px;
+    }
+
+    .history-badge {
+        display: inline-block;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .badge-attended {
+        background: #e2f8e9;
+        color: #218548;
+    }
+
+    .badge-absent {
+        background: #ffe5e5;
+        color: #c43d3d;
+    }
+
+    .badge-confirmed {
+        background: #e9ddff;
+        color: #7626d7;
+    }
+
+    .badge-not-confirmed {
+        background: #f0eef4;
+        color: #777;
+    }
+
+    .score-box {
+        background: #f8f5ff;
+        border-radius: 10px;
+        padding: 12px 18px;
+        text-align: center;
+        min-width: 100px;
+    }
+
+    .score-box h5 {
+        color: #7626d7;
+        font-weight: 700;
+        margin-bottom: 3px;
+    }
+
+    .score-box small {
+        color: #999;
+        font-size: 11px;
+    }
+
+    .attempt-status {
+        color: #777;
+        font-size: 12px;
+        margin-top: 10px;
+    }
+
+    .empty-box {
+        text-align: center;
+        padding: 55px 20px;
+    }
+
+    .empty-icon {
+        width: 65px;
+        height: 65px;
+        background: #f0e5ff;
+        color: #7626d7;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 27px;
+        margin: 0 auto 18px;
+    }
+
+    .empty-box h5 {
+        color: #25213a;
+        font-weight: 700;
+    }
+
+    .empty-box p {
+        color: #999;
+        font-size: 13px;
+    }
+
+    @media (max-width: 576px) {
+        .history-card .card-body {
+            padding: 16px;
+        }
+
+        .history-tabs a {
+            font-size: 11px;
+            padding: 9px 11px;
+        }
+
+        .score-box {
+            margin-top: 15px;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="container-fluid py-3">
+
+    <!-- Header -->
+
+    <div class="history-header">
+
+        <h2>
+            <i class="bi bi-clock-history me-2"></i>
+            My Examination History
+        </h2>
+
+        <p>
+            Track your examination confirmations, attendance and results.
+        </p>
+
+    </div>
+
+
+    <!-- Filter Tabs -->
+
+    <div class="history-tabs">
+
+        <a href="?status=all"
+           class="{% if selected_status == 'all' %}tab-active{% else %}tab-inactive{% endif %}">
+            All Exams ({{ total_count }})
+        </a>
+
+        <a href="?status=confirmed"
+           class="{% if selected_status == 'confirmed' %}tab-active{% else %}tab-inactive{% endif %}">
+            Confirmed ({{ confirmed_count }})
+        </a>
+
+        <a href="?status=attended"
+           class="{% if selected_status == 'attended' %}tab-active{% else %}tab-inactive{% endif %}">
+            Attended ({{ attended_count }})
+        </a>
+
+        <a href="?status=absent"
+           class="{% if selected_status == 'absent' %}tab-active{% else %}tab-inactive{% endif %}">
+            Absent ({{ absent_count }})
+        </a>
+
+        <a href="?status=not_confirmed"
+           class="{% if selected_status == 'not_confirmed' %}tab-active{% else %}tab-inactive{% endif %}">
+            Not Confirmed ({{ not_confirmed_count }})
+        </a>
+
+    </div>
+
+
+    <!-- Examination List -->
+
+    <div class="row">
+
+        <div class="col-12">
+
+            {% for exam in exams %}
+
+            <div class="card history-card">
+
+                <div class="card-body">
+
+                    <div class="row align-items-center">
+
+                        <!-- Exam Information -->
+
+                        <div class="col-md-8">
+
+                            <div class="d-flex align-items-start gap-3">
+
+                                <div class="exam-icon">
+                                    <i class="bi bi-journal-text"></i>
+                                </div>
+
+                                <div>
+
+                                    <h5 class="exam-title">
+                                        {{ exam.title }}
+                                    </h5>
+
+                                    <p class="exam-details">
+                                        <i class="bi bi-book me-1"></i>
+                                        {{ exam.subject.name }}
+                                    </p>
+
+                                    <p class="exam-details">
+                                        <i class="bi bi-calendar-event me-1"></i>
+                                        {{ exam.start_time|date:"d M Y, h:i A" }}
+                                    </p>
+
+                                    <p class="exam-details">
+                                        <i class="bi bi-clock me-1"></i>
+                                        {{ exam.duration }} minutes
+                                    </p>
+
+                                    <!-- Status Badge -->
+
+                                    {% if exam.history_status == 'ATTENDED' %}
+
+                                        <span class="history-badge badge-attended">
+                                            <i class="bi bi-check-circle me-1"></i>
+                                            Attended
+                                        </span>
+
+                                    {% elif exam.history_status == 'ABSENT' %}
+
+                                        <span class="history-badge badge-absent">
+                                            <i class="bi bi-x-circle me-1"></i>
+                                            Absent
+                                        </span>
+
+                                    {% elif exam.history_status == 'CONFIRMED' %}
+
+                                        <span class="history-badge badge-confirmed">
+                                            <i class="bi bi-check2 me-1"></i>
+                                            Confirmed
+                                        </span>
+
+                                    {% else %}
+
+                                        <span class="history-badge badge-not-confirmed">
+                                            <i class="bi bi-dash-circle me-1"></i>
+                                            Not Confirmed
+                                        </span>
+
+                                    {% endif %}
+
+                                    <!-- Attempt Status -->
+
+                                    {% if exam.attempt %}
+
+                                        <div class="attempt-status">
+                                            Attempt:
+                                            <strong>{{ exam.attempt.get_status_display }}</strong>
+                                        </div>
+
+                                    {% endif %}
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- Score -->
+
+                        <div class="col-md-4 text-md-end">
+
+                            {% if exam.attempt %}
+
+                                <div class="score-box d-inline-block">
+
+                                    <h5>{{ exam.score }}</h5>
+
+                                    <small>Score</small>
+
+                                </div>
+
+                            {% else %}
+
+                                <div class="score-box d-inline-block">
+
+                                    <h5>--</h5>
+
+                                    <small>No Score</small>
+
+                                </div>
+
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            {% empty %}
+
+            <div class="card history-card">
+
+                <div class="card-body">
+
+                    <div class="empty-box">
+
+                        <div class="empty-icon">
+                            <i class="bi bi-journal-x"></i>
+                        </div>
+
+                        <h5>No Examinations Found</h5>
+
+                        <p>
+                            There are no examinations in this category.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

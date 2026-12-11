@@ -1,0 +1,359 @@
+{% extends 'base.html' %}
+
+{% block title %}Examination Management{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+
+    .page-header h2 {
+        font-size: 25px;
+        font-weight: 700;
+        color: #25213a;
+        margin: 0;
+    }
+
+    .page-subtitle {
+        font-size: 13px;
+        color: #999;
+        margin-top: 5px;
+    }
+
+    .btn-purple {
+        background: #7626d7;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        padding: 10px 17px;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .btn-purple:hover {
+        background: #5f19b5;
+        color: white;
+    }
+
+    .table-card {
+        background: white;
+        border: none;
+        border-radius: 13px;
+        box-shadow: 0 3px 15px rgba(40, 30, 70, 0.05);
+        overflow: hidden;
+    }
+
+    .table-card .card-header {
+        background: white;
+        border-bottom: 1px solid #f0edf5;
+        padding: 18px 20px;
+    }
+
+    .table-card .card-header h5 {
+        font-size: 15px;
+        font-weight: 700;
+        color: #25213a;
+        margin: 0;
+    }
+
+    .table {
+        margin-bottom: 0;
+        vertical-align: middle;
+    }
+
+    .table thead th {
+        background: #faf9fd;
+        color: #888;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        padding: 15px;
+        border-bottom: 1px solid #eeeaf4;
+        white-space: nowrap;
+    }
+
+    .table tbody td {
+        padding: 15px;
+        font-size: 12px;
+        color: #555;
+        border-bottom: 1px solid #f3f1f6;
+    }
+
+    .table tbody tr:hover {
+        background: #fcfaff;
+    }
+
+    .exam-title {
+        font-weight: 600;
+        color: #25213a;
+    }
+
+    .subject-badge {
+        display: inline-block;
+        background: #f0e5ff;
+        color: #7626d7;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    .duration-badge {
+        background: #e1f4ff;
+        color: #1680b5;
+        padding: 5px 9px;
+        border-radius: 6px;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    .marks-badge {
+        background: #e7faed;
+        color: #269653;
+        padding: 5px 9px;
+        border-radius: 6px;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    .status-badge {
+        display: inline-block;
+        background: #f0e5ff;
+        color: #7626d7;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    .btn-action {
+        padding: 6px 10px;
+        border-radius: 6px;
+        font-size: 11px;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-block;
+        margin: 2px;
+        white-space: nowrap;
+    }
+
+    .btn-edit {
+        background: #fff0e8;
+        color: #d97832;
+    }
+
+    .btn-edit:hover {
+        background: #ffe2d2;
+        color: #c26020;
+    }
+
+    .btn-delete {
+        background: #ffe8e8;
+        color: #dc4545;
+    }
+
+    .btn-delete:hover {
+        background: #ffd6d6;
+        color: #bd2929;
+    }
+
+    .empty-state {
+        padding: 45px 15px !important;
+        text-align: center;
+        color: #999 !important;
+    }
+
+    .empty-state i {
+        font-size: 35px;
+        color: #c9b1e8;
+        display: block;
+        margin-bottom: 10px;
+    }
+
+    @media (max-width: 768px) {
+        .page-header {
+            align-items: flex-start;
+        }
+
+        .page-header h2 {
+            font-size: 21px;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<!-- Page Header -->
+<div class="page-header">
+
+    <div>
+        <h2>Examination Management</h2>
+
+        <div class="page-subtitle">
+            Create, manage and organize examinations.
+        </div>
+    </div>
+
+    <a href="{% url 'examination_add' %}" class="btn btn-purple">
+        <i class="bi bi-plus-lg me-1"></i>
+        Create Examination
+    </a>
+
+</div>
+
+
+<!-- Messages -->
+{% for message in messages %}
+<div class="alert alert-success alert-dismissible fade show" role="alert">
+
+    {{ message }}
+
+    <button type="button"
+            class="btn-close"
+            data-bs-dismiss="alert"
+            aria-label="Close">
+    </button>
+
+</div>
+{% endfor %}
+
+
+<!-- Examination Table -->
+<div class="card table-card">
+
+    <div class="card-header d-flex justify-content-between align-items-center">
+
+        <h5>
+            <i class="bi bi-calendar2-check me-2"
+               style="color:#7626d7;"></i>
+            All Examinations
+        </h5>
+
+        <span class="subject-badge">
+            {{ examinations|length }} Examinations
+        </span>
+
+    </div>
+
+
+    <div class="card-body p-0">
+
+        <div class="table-responsive">
+
+            <table class="table table-hover">
+
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Subject</th>
+                        <th>Duration</th>
+                        <th>Total Marks</th>
+                        <th>Start Time</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+
+                <tbody>
+
+                    {% for exam in examinations %}
+
+                    <tr>
+
+                        <td>
+                            <span class="exam-title">
+                                {{ exam.title }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="subject-badge">
+                                {{ exam.subject.name }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="duration-badge">
+                                <i class="bi bi-clock me-1"></i>
+                                {{ exam.duration }} minutes
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="marks-badge">
+                                {{ exam.total_marks }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {{ exam.start_time }}
+                        </td>
+
+                        <td>
+                            <span class="status-badge">
+                                {{ exam.get_status_display }}
+                            </span>
+                        </td>
+
+                        <td style="min-width:140px;">
+
+                            <a href="{% url 'examination_edit' exam.id %}"
+                               class="btn-action btn-edit">
+
+                                <i class="bi bi-pencil-square"></i>
+                                Edit
+
+                            </a>
+
+                            <a href="{% url 'examination_delete' exam.id %}"
+                               class="btn-action btn-delete">
+
+                                <i class="bi bi-trash"></i>
+                                Delete
+
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="7" class="empty-state">
+
+                            <i class="bi bi-calendar-x"></i>
+
+                            <strong>No examinations available.</strong>
+
+                            <div class="mt-1">
+                                Create your first examination to get started.
+                            </div>
+
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

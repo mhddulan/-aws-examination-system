@@ -1,0 +1,301 @@
+{% extends 'base.html' %}
+
+{% block title %}My Examination Results | ExamPortal{% endblock %}
+
+{% block extra_css %}
+<style>
+    .results-heading {
+        margin-bottom: 25px;
+    }
+
+    .results-heading h2 {
+        color: #25213a;
+        font-size: 25px;
+        font-weight: 700;
+    }
+
+    .results-heading p {
+        color: #999;
+        font-size: 13px;
+    }
+
+    .results-card {
+        background: white;
+        border: none;
+        border-radius: 14px;
+        box-shadow: 0 3px 15px rgba(40, 20, 70, 0.05);
+    }
+
+    .results-card .card-body {
+        padding: 22px;
+    }
+
+    .results-table {
+        font-size: 13px;
+        vertical-align: middle;
+        white-space: nowrap;
+    }
+
+    .results-table thead th {
+        background: #f8f5fc;
+        color: #777;
+        font-size: 11px;
+        font-weight: 700;
+        padding: 15px;
+        border-bottom: 1px solid #eeeaf5;
+    }
+
+    .results-table tbody td {
+        padding: 15px;
+        color: #555;
+        border-bottom: 1px solid #f2eff6;
+    }
+
+    .exam-name {
+        color: #25213a;
+        font-weight: 700;
+    }
+
+    .result-badge {
+        display: inline-block;
+        padding: 6px 13px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .pass-badge {
+        background: #e7faed;
+        color: #218548;
+    }
+
+    .fail-badge {
+        background: #ffe8e8;
+        color: #c43d3d;
+    }
+
+    .marks-value {
+        color: #7626d7;
+        font-weight: 700;
+    }
+
+    .btn-view {
+        background: #f0e5ff;
+        color: #7626d7;
+        border: none;
+        border-radius: 7px;
+        padding: 7px 12px;
+        font-size: 11px;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+    .btn-view:hover {
+        background: #7626d7;
+        color: white;
+    }
+
+    .btn-download {
+        background: #e7faed;
+        color: #218548;
+        border: none;
+        border-radius: 7px;
+        padding: 7px 12px;
+        font-size: 11px;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+    .btn-download:hover {
+        background: #218548;
+        color: white;
+    }
+
+    .empty-state {
+        padding: 45px 20px;
+        text-align: center;
+    }
+
+    .empty-icon {
+        width: 65px;
+        height: 65px;
+        border-radius: 50%;
+        background: #f0e5ff;
+        color: #7626d7;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 27px;
+        margin: 0 auto 15px;
+    }
+
+    .empty-state h5 {
+        color: #25213a;
+        font-weight: 700;
+    }
+
+    .empty-state p {
+        color: #999;
+        font-size: 13px;
+    }
+
+    @media(max-width: 768px) {
+        .results-card .card-body {
+            padding: 14px;
+        }
+
+        .results-heading h2 {
+            font-size: 21px;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="container-fluid">
+
+    <!-- Page Heading -->
+    <div class="results-heading">
+
+        <h2>
+            <i class="bi bi-bar-chart-line me-2" style="color:#7626d7;"></i>
+            My Examination Results
+        </h2>
+
+        <p class="mb-0">
+            View your examination performance and scores.
+        </p>
+
+    </div>
+
+
+    <!-- Results Table -->
+    <div class="card results-card">
+
+        <div class="card-body">
+
+            <div class="table-responsive">
+
+                <table class="table results-table table-hover align-middle mb-0">
+
+                    <thead>
+                        <tr>
+                            <th>EXAMINATION</th>
+                            <th>SUBJECT</th>
+                            <th>OBTAINED MARKS</th>
+                            <th>PERCENTAGE</th>
+                            <th>STATUS</th>
+                            <th>ACTIONS</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for result in results %}
+
+                        <tr>
+
+                            <td>
+                                <span class="exam-name">
+                                    {{ result.attempt.examination.title }}
+                                </span>
+                            </td>
+
+                            <td>
+                                {{ result.attempt.examination.subject.name }}
+                            </td>
+
+                            <td>
+                                <span class="marks-value">
+                                    {{ result.obtained_marks }}
+                                </span>
+                                / {{ result.total_marks }}
+                            </td>
+
+                            <td>
+                                <strong>{{ result.percentage }}%</strong>
+                            </td>
+
+                            <td>
+
+                                {% if result.status == 'PASS' %}
+
+                                    <span class="result-badge pass-badge">
+                                        <i class="bi bi-check-circle me-1"></i>
+                                        PASS
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="result-badge fail-badge">
+                                        <i class="bi bi-x-circle me-1"></i>
+                                        FAIL
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                            <td>
+
+                                <div class="d-flex gap-2">
+
+                                    <a href="{% url 'student_result' result.id %}"
+                                       class="btn-view">
+                                        <i class="bi bi-eye me-1"></i>
+                                        View
+                                    </a>
+
+                                    <a href="{% url 'download_result_pdf' result.id %}"
+                                       class="btn-download">
+                                        <i class="bi bi-download me-1"></i>
+                                        PDF
+                                    </a>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+                            <td colspan="6">
+
+                                <div class="empty-state">
+
+                                    <div class="empty-icon">
+                                        <i class="bi bi-clipboard-data"></i>
+                                    </div>
+
+                                    <h5>No Results Available</h5>
+
+                                    <p class="mb-0">
+                                        Your examination results will appear here after evaluation.
+                                    </p>
+
+                                </div>
+
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

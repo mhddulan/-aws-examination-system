@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Examination Security System</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <style>
+        body {
+            background: #f4f6fa;
+            font-family: Arial, sans-serif;
+        }
+
+        .security-card {
+            max-width: 850px;
+            margin: 40px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 25px rgba(0,0,0,.08);
+        }
+
+        video {
+            width: 100%;
+            max-height: 430px;
+            background: #111;
+            border-radius: 12px;
+        }
+
+        .btn-primary {
+            background: #7626d7;
+            border: none;
+        }
+
+        .btn-primary:hover {
+            background: #5e1eaa;
+        }
+
+        .security-status {
+            padding: 14px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="security-card">
+
+        <h3 class="text-center mb-2">
+            Examination Security System
+        </h3>
+
+        <p class="text-center text-muted">
+            Student Camera Verification & AI Motion Detection
+        </p>
+
+        <hr>
+
+        <!-- CSRF Token -->
+        <form style="display:none;">
+            {% csrf_token %}
+        </form>
+
+        <!-- Camera Status -->
+        <div class="alert alert-warning text-center" id="cameraStatus">
+            Camera permission required
+        </div>
+
+        <!-- Camera Preview -->
+        <video id="camera" autoplay playsinline muted></video>
+
+        <!-- Camera Controls -->
+        <div class="mt-4">
+
+            <h6>Select Camera</h6>
+
+            <select id="cameraSelect" class="form-select mb-3">
+                <option value="">Default Camera</option>
+            </select>
+
+            <div class="d-flex gap-2 justify-content-center flex-wrap">
+
+                <button class="btn btn-primary"
+                        onclick="startCamera()">
+                    Enable Camera
+                </button>
+
+                <button class="btn btn-danger"
+                        onclick="stopCamera()">
+                    Stop Camera
+                </button>
+
+            </div>
+
+        </div>
+
+        <hr>
+
+        <!-- Motion Detection -->
+        <h5>AI Motion Detection</h5>
+
+        <div id="motionStatus"
+             class="alert alert-secondary security-status">
+
+            Motion detection is waiting...
+
+        </div>
+
+        <div class="d-flex gap-2 flex-wrap">
+
+            <button class="btn btn-success"
+                    onclick="startMotionDetection()">
+
+                Start Motion Detection
+
+            </button>
+
+            <button class="btn btn-warning"
+                    onclick="stopMotionDetection()">
+
+                Stop Motion Detection
+
+            </button>
+
+        </div>
+
+        <!-- Security Checklist -->
+        <hr>
+
+        <h5>Security Checklist</h5>
+
+        <p id="cameraCheck">❌ Camera not connected</p>
+
+        <p>✓ Browser camera permission</p>
+
+        <p>✓ Motion monitoring</p>
+
+        <p>✓ Examination security verification</p>
+
+        <canvas id="motionCanvas" hidden></canvas>
+
+    </div>
+
+</div>
+
+
+<script>
+
+// =====================================
+// GLOBAL VARIABLES
+// =====================================
+
+let stream = null;
+
+let motionInterval = null;
+
+let processingFrame = false;
+
+const video = document.getElementById("camera");
+
+const canvas = document.getElementById("motionCanvas");
+
+const context = canvas.getContext("2d");
+
+const cameraSelect = document.getElementById("cameraSelect");
+
+const cameraStatus = document.getElementById("cameraStatus");
+
+const motionStatus = document.getElementById("motionStatus");
+
+
+// =====================================
+// LOAD AVAILABLE CAMERAS
+// =====================================
+
+async function loadCameras() {
+
+    try {
+
+        const devices = await navigator.mediaDevices.enumerateDevices();
+
+        cameraSelect.innerHTML = "";
+
+        devices
+            .filter(device => device.kind === "videoinput")
+            .forEach((device, index) => {
+
+                const option = document.createElement("option");
+
+                option.value = device.deviceId;
+
+                option.textContent =
+                    device.label || `Camera ${index + 1}`;
+
+                cameraSelect.appendChild(option);
+
+            });
+
+    } catch (error) {
+
+        console.error("Camera loading error:", error);
+
+    }
+
+}
+
+
+// =====================================
+// START CAMERA
+// =====================================
+
+async function startCamera() {
+
+    try {
+
+        stopCamera();
+
+        const selectedCamera = cameraSelect.value;
+
+        const constraints = {
+
+            video: selectedCamera
+                ? { deviceId: { exact: selectedCamera } }
+                : true,
+
+            audio: false
+
+        };
+
+        stream = await navigator.mediaDevices.getUserMedia(
+            constraints
+        );
+
+        video.srcObject = stream;
+
+        await video.play();
+
+        cameraStatus.className = "alert alert-success text-center";
+
+        cameraStatus.innerHTML =
+            "✓ Camera connected successfully";
+
+        document.getElementById("cameraCheck").innerHTML =
+            "✓ Camera connected";
+
+        await loadCameras();
+
+    } catch (error) {
+
+        console.error(error);
+
+        cameraStatus.className = "alert alert-danger";
+
+        cameraStatus.innerHTML =
+            "Camera Error: " + error.message;
+
+    }
+
+}
+
+
+// =====================================
+// STOP CAMERA
+// =====================================
+
+function stopCamera() {
+
+    stopMotionDetection();
+
+    if (stream) {
+
+        stream.getTracks().forEach(track => track.stop());
+
+        stream = null;
+
+    }
+
+    video.srcObject = null;
+
+    cameraStatus.className = "alert alert-warning text-center";
+
+    cameraStatus.innerHTML = "Camera stopped";
+
+    document.getElementById("cameraCheck").innerHTML =
+        "❌ Camera not connected";
+
+}
+
+
+// =====================================
+// GET DJANGO CSRF TOKEN
+// =====================================
+
+function getCookie(name) {
+
+    let cookieValue = null;
+
+    if (document.cookie) {
+
+        document.cookie.split(";").forEach(cookie => {
+
+            cookie = cookie.trim();
+
+            if (cookie.startsWith(name + "=")) {
+
+                cookieValue = decodeURIComponent(
+                    cookie.substring(name.length + 1)
+                );
+
+            }
+
+        });
+
+    }
+
+    return cookieValue;
+
+}
+
+
+// =====================================
+// PYTHON MOTION DETECTION API
+// =====================================
+
+async function checkMotion() {
+
+    if (!stream || !video.videoWidth || processingFrame) {
+
+        return;
+
+    }
+
+    processingFrame = true;
+
+    try {
+
+        canvas.width = 320;
+
+        canvas.height = 240;
+
+        context.drawImage(
+            video,
+            0,
+            0,
+            canvas.width,
+            canvas.height
+        );
+
+        const blob = await new Promise(resolve => {
+
+            canvas.toBlob(resolve, "image/jpeg", 0.7);
+
+        });
+
+        if (!blob) return;
+
+        const formData = new FormData();
+
+        formData.append("frame", blob, "frame.jpg");
+
+        const response = await fetch(
+            "{% url 'proctoring:motion_check' %}",
+            {
+
+                method: "POST",
+
+                headers: {
+
+                    "X-CSRFToken": getCookie("csrftoken")
+
+                },
+
+                body: formData
+
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+
+            throw new Error(
+                result.error || "Motion detection API failed"
+            );
+
+        }
+
+        if (result.motion_detected) {
+
+
+            motionStatus.className =
+                "alert alert-danger security-status";
+
+            motionStatus.innerHTML =
+                "⚠️ MOTION DETECTED!<br>" +
+                "Movement Area: " + result.motion_area;
+
+        } else {
+
+            motionStatus.className =
+                "alert alert-success security-status";
+
+            motionStatus.innerHTML =
+                "✓ No significant movement detected";
+
+        }
+        // Face Detection Status
+
+        const faceStatus = document.getElementById("faceStatus");
+
+        if (result.face_status === "FACE_MISSING") {
+
+            faceStatus.className = "alert alert-danger";
+
+            faceStatus.innerHTML = "⚠️ No face detected";
+
+        }
+        else if (result.face_status === "MULTIPLE_FACES") {
+
+            faceStatus.className = "alert alert-warning";
+
+            faceStatus.innerHTML =
+                "⚠️ Multiple faces detected: " + result.face_count;
+
+        }
+        else {
+
+            faceStatus.className = "alert alert-success";
+
+            faceStatus.innerHTML = "✓ One face detected";
+
+        }
+
+    } catch (error) {
+
+        console.error("Motion detection error:", error);
+
+        motionStatus.className =
+            "alert alert-danger security-status";
+
+        motionStatus.innerHTML =
+            "Motion API Error: " + error.message;
+
+    } finally {
+
+        processingFrame = false;
+
+    }
+
+}
+
+
+// =====================================
+// START MOTION DETECTION
+// =====================================
+
+function startMotionDetection() {
+
+    if (!stream) {
+
+        alert("Please enable your camera first.");
+
+        return;
+
+    }
+
+    if (motionInterval) {
+
+        return;
+
+    }
+
+    motionStatus.className =
+        "alert alert-info security-status";
+
+    motionStatus.innerHTML =
+        "Motion detection started...";
+
+    checkMotion();
+
+    motionInterval = setInterval(checkMotion, 1000);
+
+}
+
+
+// =====================================
+// STOP MOTION DETECTION
+// =====================================
+
+function stopMotionDetection() {
+
+    if (motionInterval) {
+
+        clearInterval(motionInterval);
+
+        motionInterval = null;
+
+    }
+
+    motionStatus.className =
+        "alert alert-secondary security-status";
+
+    motionStatus.innerHTML =
+        "Motion detection stopped";
+
+}
+
+
+// =====================================
+// INITIALIZATION
+// =====================================
+
+if (navigator.mediaDevices &&
+    navigator.mediaDevices.getUserMedia) {
+
+    loadCameras();
+
+} else {
+
+    cameraStatus.innerHTML =
+        "Camera API unavailable. Use localhost or HTTPS.";
+
+}
+
+window.addEventListener("beforeunload", stopCamera);
+
+</script>
+
+</body>
+</html>

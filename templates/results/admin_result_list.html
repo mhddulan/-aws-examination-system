@@ -1,0 +1,424 @@
+{% extends 'base.html' %}
+
+{% block title %}Examination Results | AWS Examination System{% endblock %}
+
+{% block extra_css %}
+
+<style>
+
+    .topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 28px;
+    }
+
+    .topbar h3 {
+        font-size: 23px;
+        font-weight: 700;
+        margin-bottom: 5px;
+    }
+
+    .muted {
+        color: #999;
+        font-size: 12px;
+    }
+
+    /* Statistics */
+
+    .stat-card {
+        border: none;
+        border-radius: 13px;
+        padding: 20px;
+        min-height: 125px;
+        transition: .2s;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-4px);
+    }
+
+    .stat-purple { background: #f0e5ff; }
+    .stat-green { background: #e7faed; }
+    .stat-orange { background: #fff0e8; }
+
+    .stat-title {
+        font-size: 12px;
+        color: #777;
+    }
+
+    .stat-number {
+        font-size: 27px;
+        font-weight: 800;
+        margin-top: 8px;
+        color: #25213a;
+    }
+
+    .stat-icon {
+        float: right;
+        font-size: 27px;
+    }
+
+    /* Content */
+
+    .content-card {
+        background: white;
+        border: none;
+        border-radius: 13px;
+        padding: 22px;
+        box-shadow: 0 3px 15px #00000005;
+    }
+
+    .section-title {
+        font-size: 16px;
+        font-weight: 700;
+        margin-bottom: 5px;
+    }
+
+    .section-subtitle {
+        color: #999;
+        font-size: 11px;
+    }
+
+    /* Search */
+
+    .search-box .form-control {
+        font-size: 12px;
+        border-radius: 8px 0 0 8px;
+    }
+
+    .btn-search {
+        background: #7626d7;
+        color: white;
+        font-size: 12px;
+        border: none;
+    }
+
+    .btn-search:hover {
+        background: #5f1bb3;
+        color: white;
+    }
+
+    .btn-reset {
+        background: #f0e5ff;
+        color: #7626d7;
+        border: none;
+        font-size: 12px;
+    }
+
+    .btn-reset:hover {
+        background: #e5d2ff;
+        color: #5f1bb3;
+    }
+
+    /* Table */
+
+    .table {
+        font-size: 12px;
+        vertical-align: middle;
+    }
+
+    .table thead th {
+        color: #999;
+        background: #faf9fc;
+        font-size: 10px;
+        font-weight: 600;
+        border-bottom: 1px solid #eee;
+        padding: 14px 10px;
+        white-space: nowrap;
+    }
+
+    .table tbody td {
+        padding: 15px 10px;
+    }
+
+    .student-name {
+        font-weight: 600;
+        color: #25213a;
+    }
+
+    .badge-green {
+        background: #e4f9ec;
+        color: #229b52;
+        padding: 7px 12px;
+        border-radius: 20px;
+    }
+
+    .badge-red {
+        background: #ffe8e8;
+        color: #dc3545;
+        padding: 7px 12px;
+        border-radius: 20px;
+    }
+
+    .percentage {
+        font-weight: 700;
+        color: #7626d7;
+    }
+
+    @media(max-width: 650px) {
+        .topbar {
+            align-items: flex-start;
+            gap: 15px;
+            flex-direction: column;
+        }
+    }
+
+</style>
+
+{% endblock %}
+
+
+{% block content %}
+
+<!-- HEADER -->
+
+<div class="topbar">
+
+    <div>
+
+        <h3>Examination Results</h3>
+
+        <p class="muted mb-0">
+            Administrator Result Management
+        </p>
+
+    </div>
+
+    <div class="profile-badge">
+        <i class="bi bi-bar-chart-fill"></i>
+        Result Overview
+    </div>
+
+</div>
+
+
+<!-- STATISTICS -->
+
+<div class="row g-3 mb-4">
+
+    <div class="col-md-4">
+
+        <div class="stat-card stat-purple">
+
+            <span class="stat-icon">📊</span>
+
+            <div class="stat-title">
+                Total Results
+            </div>
+
+            <div class="stat-number">
+                {{ total_results }}
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div class="col-md-4">
+
+        <div class="stat-card stat-green">
+
+            <span class="stat-icon">🏆</span>
+
+            <div class="stat-title">
+                Passed Students
+            </div>
+
+            <div class="stat-number">
+                {{ pass_count }}
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div class="col-md-4">
+
+        <div class="stat-card stat-orange">
+
+            <span class="stat-icon">📉</span>
+
+            <div class="stat-title">
+                Failed Students
+            </div>
+
+            <div class="stat-number">
+                {{ fail_count }}
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- RESULTS TABLE -->
+
+<div class="content-card">
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+
+        <div>
+
+            <h5 class="section-title">
+                Student Examination Results
+            </h5>
+
+            <p class="section-subtitle mb-0">
+                View and monitor student examination performance.
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- SEARCH -->
+
+    <form method="GET" class="mb-4">
+
+        <div class="input-group search-box">
+
+            <input type="text"
+                   name="search"
+                   class="form-control"
+                   placeholder="Search student or examination..."
+                   value="{{ request.GET.search }}">
+
+            <button type="submit" class="btn btn-search">
+
+                <i class="bi bi-search"></i>
+                Search
+
+            </button>
+
+            <a href="{% url 'admin_result_list' %}"
+               class="btn btn-reset">
+
+                <i class="bi bi-arrow-counterclockwise"></i>
+                Reset
+
+            </a>
+
+        </div>
+
+    </form>
+
+
+    <!-- TABLE -->
+
+    <div class="table-responsive">
+
+        <table class="table table-hover">
+
+            <thead>
+
+                <tr>
+                    <th>STUDENT</th>
+                    <th>EXAMINATION</th>
+                    <th>TOTAL MARKS</th>
+                    <th>OBTAINED MARKS</th>
+                    <th>PERCENTAGE</th>
+                    <th>STATUS</th>
+                    <th>DATE</th>
+                </tr>
+
+            </thead>
+
+
+            <tbody>
+
+                {% for result in results %}
+
+                <tr>
+
+                    <td class="student-name">
+
+                        <i class="bi bi-person-circle me-1 text-secondary"></i>
+
+                        {{ result.attempt.student.username }}
+
+                    </td>
+
+
+                    <td>
+                        {{ result.attempt.examination.title }}
+                    </td>
+
+
+                    <td>
+                        {{ result.total_marks }}
+                    </td>
+
+
+                    <td class="fw-semibold">
+                        {{ result.obtained_marks }}
+                    </td>
+
+
+                    <td class="percentage">
+                        {{ result.percentage }}%
+                    </td>
+
+
+                    <td>
+
+                        {% if result.status == 'PASS' %}
+
+                            <span class="badge-green">
+                                <i class="bi bi-check-circle me-1"></i>
+                                PASS
+                            </span>
+
+                        {% else %}
+
+                            <span class="badge-red">
+                                <i class="bi bi-x-circle me-1"></i>
+                                FAIL
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+
+                    <td class="text-muted">
+
+                        {{ result.generated_at|date:"d M Y, h:i A" }}
+
+                    </td>
+
+                </tr>
+
+
+                {% empty %}
+
+                <tr>
+
+                    <td colspan="7" class="text-center py-5">
+
+                        <i class="bi bi-clipboard-data fs-1 text-secondary"></i>
+
+                        <p class="mt-2 mb-0 text-muted">
+                            No examination results available.
+                        </p>
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,270 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-header {
+        margin-bottom: 25px;
+    }
+
+    .page-header h2 {
+        font-size: 25px;
+        font-weight: 700;
+        color: #25213a;
+        margin-bottom: 5px;
+    }
+
+    .page-subtitle {
+        font-size: 13px;
+        color: #999;
+    }
+
+    .form-card {
+        background: #fff;
+        border: none;
+        border-radius: 14px;
+        box-shadow: 0 3px 18px rgba(40, 30, 70, 0.06);
+        max-width: 850px;
+        margin: 0 auto;
+    }
+
+    .form-card .card-header {
+        background: #fff;
+        border-bottom: 1px solid #f0edf5;
+        padding: 22px 25px;
+        border-radius: 14px 14px 0 0;
+    }
+
+    .form-card .card-header h5 {
+        font-size: 16px;
+        font-weight: 700;
+        color: #25213a;
+        margin: 0;
+    }
+
+    .form-card .card-body {
+        padding: 28px;
+    }
+
+    .form-label {
+        color: #555;
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 8px;
+    }
+
+    .form-control,
+    .form-select {
+        border: 1px solid #e9e5f0;
+        border-radius: 8px;
+        padding: 11px 13px;
+        font-size: 13px;
+        color: #444;
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+        border-color: #7626d7;
+        box-shadow: 0 0 0 3px rgba(118, 38, 215, 0.1);
+    }
+
+    textarea.form-control {
+        min-height: 110px;
+        resize: vertical;
+    }
+
+    .field-error {
+        color: #dc4545;
+        font-size: 12px;
+        margin-top: 6px;
+    }
+
+    .form-text {
+        font-size: 11px;
+        color: #999;
+    }
+
+    .btn-purple {
+        background: #7626d7;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        padding: 10px 20px;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .btn-purple:hover {
+        background: #5f19b5;
+        color: white;
+    }
+
+    .btn-cancel {
+        background: #f3f1f6;
+        color: #666;
+        border: none;
+        border-radius: 8px;
+        padding: 10px 20px;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .btn-cancel:hover {
+        background: #e8e4ef;
+        color: #333;
+    }
+
+    .form-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 25px;
+        padding-top: 20px;
+        border-top: 1px solid #f0edf5;
+    }
+
+    .required-note {
+        font-size: 11px;
+        color: #999;
+        margin-bottom: 20px;
+    }
+
+    @media (max-width: 576px) {
+        .form-card .card-body {
+            padding: 20px;
+        }
+
+        .page-header h2 {
+            font-size: 21px;
+        }
+
+        .form-actions {
+            flex-direction: column;
+        }
+
+        .form-actions .btn,
+        .form-actions a {
+            width: 100%;
+            text-align: center;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="page-header">
+    <h2>{{ title }}</h2>
+
+    <div class="page-subtitle">
+        Create or update examination questions in your question bank.
+    </div>
+</div>
+
+
+<div class="card form-card">
+
+    <div class="card-header">
+        <h5>
+            <i class="bi bi-journal-plus me-2" style="color:#7626d7;"></i>
+            Question Information
+        </h5>
+    </div>
+
+    <div class="card-body">
+
+        <div class="required-note">
+            Please complete the question details below.
+        </div>
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+            <div class="alert alert-danger">
+                {% for error in form.non_field_errors %}
+                    <div>{{ error }}</div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            {% for field in form %}
+
+            <div class="mb-4">
+
+                <label for="{{ field.id_for_label }}" class="form-label">
+                    {{ field.label }}
+
+                    {% if field.field.required %}
+                        <span class="text-danger">*</span>
+                    {% endif %}
+                </label>
+
+                {{ field }}
+
+                {% if field.help_text %}
+                <div class="form-text mt-1">
+                    {{ field.help_text }}
+                </div>
+                {% endif %}
+
+                {% for error in field.errors %}
+                <div class="field-error">
+                    <i class="bi bi-exclamation-circle me-1"></i>
+                    {{ error }}
+                </div>
+                {% endfor %}
+
+            </div>
+
+            {% endfor %}
+
+            <div class="form-actions">
+
+                <button type="submit" class="btn btn-purple">
+                    <i class="bi bi-check-circle me-1"></i>
+                    Save Question
+                </button>
+
+                <a href="{% url 'question_list' %}" class="btn-cancel">
+                    <i class="bi bi-x-circle me-1"></i>
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    document.querySelectorAll(
+        ".form-card input, .form-card select, .form-card textarea"
+    ).forEach(function (field) {
+
+        if (field.type === "checkbox" || field.type === "radio") {
+            field.classList.add("form-check-input");
+        }
+        else if (field.tagName === "SELECT") {
+            field.classList.add("form-select");
+        }
+        else {
+            field.classList.add("form-control");
+        }
+
+    });
+
+});
+</script>
+{% endblock %}

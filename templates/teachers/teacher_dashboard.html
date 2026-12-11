@@ -1,0 +1,467 @@
+{% extends 'base.html' %}
+
+{% block title %}Teacher Dashboard | ExamPortal{% endblock %}
+
+{% block extra_css %}
+<style>
+    .dashboard-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+
+    .dashboard-heading h2 {
+        color: #25213a;
+        font-size: 25px;
+        font-weight: 700;
+        margin-bottom: 6px;
+    }
+
+    .dashboard-heading p {
+        color: #999;
+        font-size: 13px;
+    }
+
+    .teacher-badge {
+        display: inline-flex;
+        align-items: center;
+        background: #f0e5ff;
+        color: #7626d7;
+        padding: 9px 16px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    /* Statistics Cards */
+
+    .stat-card {
+        position: relative;
+        border: none;
+        border-radius: 14px;
+        padding: 20px;
+        background: white;
+        min-height: 135px;
+        height: 100%;
+        box-shadow: 0 3px 15px rgba(40, 20, 70, 0.05);
+        transition: .2s ease;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 7px 20px rgba(40, 20, 70, 0.09);
+    }
+
+    .stat-purple { background: #f0e5ff; }
+    .stat-blue { background: #e1f4ff; }
+    .stat-orange { background: #fff0e8; }
+    .stat-green { background: #e7faed; }
+
+    .stat-title {
+        color: #777;
+        font-size: 12px;
+        font-weight: 500;
+    }
+
+    .stat-number {
+        color: #25213a;
+        font-size: 28px;
+        font-weight: 800;
+        margin-top: 12px;
+    }
+
+    .stat-icon {
+        position: absolute;
+        top: 17px;
+        right: 17px;
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+        background: #ffffff80;
+        font-size: 19px;
+    }
+
+    .stat-purple .stat-icon { color: #7626d7; }
+    .stat-blue .stat-icon { color: #2583b8; }
+    .stat-orange .stat-icon { color: #e17b36; }
+    .stat-green .stat-icon { color: #269653; }
+
+    .stat-caption {
+        color: #999;
+        font-size: 10px;
+    }
+
+    /* Content Cards */
+
+    .content-card {
+        background: white;
+        border: none;
+        border-radius: 14px;
+        box-shadow: 0 3px 15px rgba(40, 20, 70, 0.05);
+    }
+
+    .section-title {
+        color: #25213a;
+        font-size: 16px;
+        font-weight: 700;
+        margin-bottom: 5px;
+    }
+
+    .section-subtitle {
+        color: #999;
+        font-size: 11px;
+    }
+
+    /* Information */
+
+    .info-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        padding: 14px 0;
+        border-bottom: 1px solid #f0edf5;
+        font-size: 13px;
+    }
+
+    .info-row:last-child {
+        border-bottom: none;
+    }
+
+    .info-label {
+        color: #888;
+        font-weight: 500;
+    }
+
+    .info-value {
+        color: #25213a;
+        font-weight: 600;
+        text-align: right;
+        overflow-wrap: anywhere;
+    }
+
+    .profile-icon {
+        width: 43px;
+        height: 43px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #f0e5ff;
+        color: #7626d7;
+        border-radius: 12px;
+        font-size: 20px;
+    }
+
+    /* Subject Table */
+
+    .table {
+        font-size: 12px;
+        vertical-align: middle;
+        margin-bottom: 0;
+    }
+
+    .table thead th {
+        color: #999;
+        background: #faf9fc;
+        font-size: 10px;
+        font-weight: 700;
+        padding: 14px 12px;
+        border-bottom: 1px solid #eee;
+        white-space: nowrap;
+    }
+
+    .table tbody td {
+        color: #555;
+        padding: 15px 12px;
+        border-bottom: 1px solid #f2f0f5;
+    }
+
+    .table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .subject-code {
+        display: inline-block;
+        background: #f0e5ff;
+        color: #7626d7;
+        padding: 6px 11px;
+        border-radius: 7px;
+        font-weight: 600;
+    }
+
+    .subject-name {
+        color: #25213a;
+        font-weight: 600;
+    }
+
+    .empty-state {
+        padding: 35px 15px !important;
+        text-align: center;
+        color: #999 !important;
+    }
+
+    .empty-state i {
+        display: block;
+        font-size: 32px;
+        color: #c8b5e8;
+        margin-bottom: 10px;
+    }
+
+    @media(max-width: 576px) {
+        .dashboard-heading {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .dashboard-heading h2 {
+            font-size: 21px;
+        }
+
+        .info-row {
+            align-items: flex-start;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .info-value {
+            text-align: left;
+        }
+
+        .content-card .card-body {
+            padding: 17px !important;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="container-fluid">
+
+    <!-- Dashboard Header -->
+
+    <div class="dashboard-heading">
+
+        <div>
+            <h2>Teacher Dashboard</h2>
+
+            <p class="mb-0">
+                Welcome back,
+                {{ request.user.first_name|default:request.user.username }}!
+                Here's your teaching overview.
+            </p>
+        </div>
+
+        <span class="teacher-badge">
+            <i class="bi bi-person-workspace me-1"></i>
+            TEACHER
+        </span>
+
+    </div>
+
+
+    <!-- Statistics -->
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-6 col-xl-3">
+            <div class="stat-card stat-purple">
+
+                <div class="stat-icon">
+                    <i class="bi bi-book"></i>
+                </div>
+
+                <div class="stat-title">Assigned Subjects</div>
+                <div class="stat-number">{{ total_subjects|default:0 }}</div>
+                <div class="stat-caption">Your assigned subjects</div>
+
+            </div>
+        </div>
+
+
+        <div class="col-6 col-xl-3">
+            <div class="stat-card stat-blue">
+
+                <div class="stat-icon">
+                    <i class="bi bi-question-circle"></i>
+                </div>
+
+                <div class="stat-title">Total Questions</div>
+                <div class="stat-number">{{ total_questions|default:0 }}</div>
+                <div class="stat-caption">Questions created</div>
+
+            </div>
+        </div>
+
+
+        <div class="col-6 col-xl-3">
+            <div class="stat-card stat-orange">
+
+                <div class="stat-icon">
+                    <i class="bi bi-journal-text"></i>
+                </div>
+
+                <div class="stat-title">Total Examinations</div>
+                <div class="stat-number">{{ total_exams|default:0 }}</div>
+                <div class="stat-caption">Examinations created</div>
+
+            </div>
+        </div>
+
+
+        <div class="col-6 col-xl-3">
+            <div class="stat-card stat-green">
+
+                <div class="stat-icon">
+                    <i class="bi bi-check-circle"></i>
+                </div>
+
+                <div class="stat-title">Published Exams</div>
+                <div class="stat-number">{{ published_exams|default:0 }}</div>
+                <div class="stat-caption">Published examinations</div>
+
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- Teacher Information -->
+
+    <div class="content-card mb-4">
+
+        <div class="card-body p-4">
+
+            <div class="d-flex align-items-center mb-3">
+
+                <div class="profile-icon me-3">
+                    <i class="bi bi-person-circle"></i>
+                </div>
+
+                <div>
+                    <h5 class="section-title mb-1">
+                        Teacher Information
+                    </h5>
+
+                    <p class="section-subtitle mb-0">
+                        Your registered professional details
+                    </p>
+                </div>
+
+            </div>
+
+            <hr>
+
+            <div class="info-row">
+                <span class="info-label">Full Name</span>
+                <span class="info-value">
+                    {{ request.user.get_full_name|default:request.user.username }}
+                </span>
+            </div>
+
+            <div class="info-row">
+                <span class="info-label">Employee ID</span>
+                <span class="info-value">
+                    {{ teacher.employee_id|default:"Not provided" }}
+                </span>
+            </div>
+
+            <div class="info-row">
+                <span class="info-label">Department</span>
+                <span class="info-value">
+                    {{ teacher.department|default:"Not specified" }}
+                </span>
+            </div>
+
+            <div class="info-row">
+                <span class="info-label">Qualification</span>
+                <span class="info-value">
+                    {{ teacher.qualification|default:"Not specified" }}
+                </span>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Assigned Subjects -->
+
+    <div id="subjects" class="content-card">
+
+        <div class="card-body p-4">
+
+            <div class="mb-4">
+
+                <h5 class="section-title">
+                    <i class="bi bi-journal-bookmark me-2"
+                       style="color: #7626d7;"></i>
+                    My Assigned Subjects
+                </h5>
+
+                <p class="section-subtitle mb-0">
+                    Subjects assigned to your teacher account.
+                </p>
+
+            </div>
+
+            <div class="table-responsive">
+
+                <table class="table table-hover">
+
+                    <thead>
+                        <tr>
+                            <th>SUBJECT CODE</th>
+                            <th>SUBJECT NAME</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for subject in assigned_subjects %}
+
+                        <tr>
+                            <td>
+                                <span class="subject-code">
+                                    {{ subject.subject_code }}
+                                </span>
+                            </td>
+
+                            <td>
+                                <span class="subject-name">
+                                    {{ subject.name }}
+                                </span>
+                            </td>
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+                            <td colspan="2" class="empty-state">
+                                <i class="bi bi-journal-x"></i>
+                                No subjects assigned yet.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

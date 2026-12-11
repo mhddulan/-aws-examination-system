@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block title %}Examination Result{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid">
+
+    <h2 class="page-heading mb-4">Examination Result</h2>
+
+    <div class="card p-4">
+
+        <h4>{{ result.attempt.examination.title }}</h4>
+
+        <p class="text-muted">
+            Subject: {{ result.attempt.examination.subject.name }}
+        </p>
+
+        <hr>
+
+        <div class="row g-3">
+
+            <div class="col-md-4">
+                <strong>Total Questions</strong>
+                <h4>{{ result.total_questions }}</h4>
+            </div>
+
+            <div class="col-md-4">
+                <strong>Correct Answers</strong>
+                <h4 class="text-success">{{ result.correct_answers }}</h4>
+            </div>
+
+            <div class="col-md-4">
+                <strong>Incorrect Answers</strong>
+                <h4 class="text-danger">{{ result.incorrect_answers }}</h4>
+            </div>
+
+            <div class="col-md-4">
+                <strong>Total Marks</strong>
+                <h4>{{ result.total_marks }}</h4>
+            </div>
+
+            <div class="col-md-4">
+                <strong>Obtained Marks</strong>
+                <h4>{{ result.obtained_marks }}</h4>
+            </div>
+
+            <div class="col-md-4">
+                <strong>Percentage</strong>
+                <h4>{{ result.percentage }}%</h4>
+            </div>
+
+        </div>
+
+        <hr>
+
+        {% if result.status == 'PASS' %}
+            <h3 class="text-success">PASS</h3>
+        {% else %}
+            <h3 class="text-danger">FAIL</h3>
+        {% endif %}
+
+        <a href="{% url 'student_results' %}"
+           class="btn btn-primary mt-3">
+            Back to My Results
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,303 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }} | AWS Examination System{% endblock %}
+
+{% block extra_css %}
+
+<style>
+
+    .page-header {
+        margin-bottom: 25px;
+    }
+
+    .page-header h3 {
+        font-size: 23px;
+        font-weight: 700;
+        margin-bottom: 5px;
+    }
+
+    .muted {
+        color: #999;
+        font-size: 12px;
+    }
+
+    .form-card {
+        background: white;
+        border: none;
+        border-radius: 13px;
+        padding: 30px;
+        box-shadow: 0 3px 15px #00000005;
+        max-width: 900px;
+        margin: auto;
+    }
+
+    .form-icon {
+        width: 48px;
+        height: 48px;
+        background: #f0e5ff;
+        color: #7626d7;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 23px;
+        margin-bottom: 15px;
+    }
+
+    .section-title {
+        font-size: 16px;
+        font-weight: 700;
+        margin-bottom: 5px;
+    }
+
+    .section-subtitle {
+        font-size: 11px;
+        color: #999;
+        margin-bottom: 22px;
+    }
+
+    .form-label {
+        font-size: 12px;
+        font-weight: 600;
+        color: #444;
+        margin-bottom: 8px;
+    }
+
+    .form-control,
+    .form-select {
+        border: 1px solid #e8e5ef;
+        border-radius: 8px;
+        padding: 11px 13px;
+        font-size: 13px;
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+        border-color: #7626d7;
+        box-shadow: 0 0 0 3px #7626d71a;
+    }
+
+    select[multiple] {
+        min-height: 130px;
+    }
+
+    .field-error {
+        font-size: 11px;
+        color: #dc3545;
+        margin-top: 5px;
+    }
+
+    .form-actions {
+        border-top: 1px solid #f0edf5;
+        padding-top: 22px;
+        margin-top: 25px;
+    }
+
+    .btn-save {
+        background: #7626d7;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        padding: 11px 24px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .btn-save:hover {
+        background: #5f1bb3;
+        color: white;
+    }
+
+    .btn-cancel {
+        background: #f3f1f7;
+        color: #666;
+        border: none;
+        border-radius: 8px;
+        padding: 11px 24px;
+        font-size: 12px;
+        text-decoration: none;
+    }
+
+    .btn-cancel:hover {
+        background: #e8e5ef;
+        color: #333;
+    }
+
+    @media(max-width: 576px) {
+        .form-card {
+            padding: 20px;
+        }
+
+        .form-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .form-actions button,
+        .form-actions a {
+            text-align: center;
+        }
+    }
+
+</style>
+
+{% endblock %}
+
+
+{% block content %}
+
+<!-- PAGE HEADER -->
+
+<div class="page-header">
+
+    <h3>{{ title }}</h3>
+
+    <p class="muted mb-0">
+        Manage teacher account and professional information.
+    </p>
+
+</div>
+
+
+<!-- FORM CARD -->
+
+<div class="form-card">
+
+    <div class="form-icon">
+        <i class="bi bi-person-workspace"></i>
+    </div>
+
+    <h5 class="section-title">
+        Teacher Information
+    </h5>
+
+    <p class="section-subtitle">
+        Enter teacher account details and assigned subjects.
+    </p>
+
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+
+        <!-- NON FIELD ERRORS -->
+
+        {% if form.non_field_errors %}
+
+            <div class="alert alert-danger small">
+                {{ form.non_field_errors }}
+            </div>
+
+        {% endif %}
+
+
+        <!-- FORM FIELDS -->
+
+        <div class="row">
+
+            {% for field in form %}
+
+                <div class="{% if field.name == 'subjects' %}col-12{% else %}col-md-6{% endif %} mb-3">
+
+                    <label class="form-label" for="{{ field.id_for_label }}">
+
+                        {{ field.label }}
+
+                        {% if field.field.required %}
+                            <span class="text-danger">*</span>
+                        {% endif %}
+
+                    </label>
+
+
+                    {{ field }}
+
+
+                    {% if field.name == 'subjects' %}
+
+                        <small class="muted">
+                            <i class="bi bi-info-circle"></i>
+                            Hold Ctrl (Windows) or Command (Mac) to select multiple subjects.
+                        </small>
+
+                    {% endif %}
+
+
+                    {% if field.help_text %}
+
+                        <small class="muted d-block mt-1">
+                            {{ field.help_text }}
+                        </small>
+
+                    {% endif %}
+
+
+                    {% for error in field.errors %}
+
+                        <div class="field-error">
+                            <i class="bi bi-exclamation-circle"></i>
+                            {{ error }}
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+
+        <!-- FORM ACTIONS -->
+
+        <div class="form-actions d-flex gap-2">
+
+            <button type="submit" class="btn-save">
+
+                <i class="bi bi-check-circle me-1"></i>
+                Save Teacher
+
+            </button>
+
+
+            <a href="{% url 'teacher_list' %}" class="btn-cancel">
+
+                <i class="bi bi-x-circle me-1"></i>
+                Cancel
+
+            </a>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}
+
+
+{% block extra_js %}
+
+<script>
+
+document.querySelectorAll(
+    'input, select, textarea'
+).forEach(field => {
+
+    if (field.type === 'checkbox' || field.type === 'radio') {
+        return;
+    }
+
+    if (field.tagName === 'SELECT') {
+        field.classList.add('form-select');
+    } else {
+        field.classList.add('form-control');
+    }
+
+});
+
+</script>
+
+{% endblock %}

@@ -1,0 +1,422 @@
+{% extends 'base.html' %}
+
+{% block title %}Examination Analytics | AWS Examination System{% endblock %}
+
+{% block extra_css %}
+<style>
+    .analytics-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+
+    .analytics-header h3 {
+        font-size: 23px;
+        font-weight: 700;
+        color: #25213a;
+        margin-bottom: 5px;
+    }
+
+    .muted {
+        color: #999;
+        font-size: 12px;
+    }
+
+    .analytics-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: #f0e5ff;
+        color: #7626d7;
+        padding: 10px 15px;
+        border-radius: 10px;
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    /* Statistics */
+
+    .stat-card {
+        position: relative;
+        border: none;
+        border-radius: 14px;
+        padding: 20px;
+        min-height: 130px;
+        transition: transform .2s ease, box-shadow .2s ease;
+        overflow: hidden;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 20px #0000000d;
+    }
+
+    .stat-purple { background: #f0e5ff; }
+    .stat-blue { background: #e1f4ff; }
+    .stat-orange { background: #fff0e8; }
+    .stat-green { background: #e7faed; }
+
+    .stat-title {
+        font-size: 12px;
+        color: #777;
+        font-weight: 500;
+    }
+
+    .stat-number {
+        font-size: 28px;
+        font-weight: 800;
+        color: #25213a;
+        margin-top: 12px;
+        line-height: 1.2;
+    }
+
+    .stat-icon {
+        position: absolute;
+        right: 18px;
+        top: 18px;
+        width: 42px;
+        height: 42px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+        font-size: 20px;
+        background: #ffffff80;
+    }
+
+    .stat-purple .stat-icon { color: #7626d7; }
+    .stat-blue .stat-icon { color: #1686bd; }
+    .stat-orange .stat-icon { color: #e17b36; }
+    .stat-green .stat-icon { color: #229b52; }
+
+    .stat-caption {
+        font-size: 10px;
+        color: #888;
+        margin-top: 8px;
+    }
+
+    /* Content */
+
+    .content-card {
+        background: #fff;
+        border: none;
+        border-radius: 14px;
+        padding: 22px;
+        box-shadow: 0 3px 15px #00000005;
+    }
+
+    .section-title {
+        font-size: 16px;
+        font-weight: 700;
+        color: #25213a;
+        margin-bottom: 5px;
+    }
+
+    .section-subtitle {
+        color: #999;
+        font-size: 11px;
+    }
+
+    /* Table */
+
+    .table {
+        font-size: 12px;
+        vertical-align: middle;
+        margin-bottom: 0;
+    }
+
+    .table thead th {
+        color: #999;
+        background: #faf9fc;
+        font-size: 10px;
+        font-weight: 700;
+        border-bottom: 1px solid #eee;
+        padding: 14px 12px;
+        white-space: nowrap;
+    }
+
+    .table tbody td {
+        padding: 16px 12px;
+        border-bottom: 1px solid #f2f0f5;
+    }
+
+    .table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .exam-name {
+        font-weight: 600;
+        color: #25213a;
+    }
+
+    .subject-name {
+        color: #777;
+    }
+
+    .badge-purple,
+    .badge-green {
+        display: inline-block;
+        padding: 7px 12px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .badge-purple {
+        background: #f0e5ff;
+        color: #7626d7;
+    }
+
+    .badge-green {
+        background: #e4f9ec;
+        color: #229b52;
+    }
+
+    .empty-state {
+        padding: 45px 15px !important;
+        text-align: center;
+    }
+
+    .empty-state i {
+        font-size: 35px;
+        color: #c8b5e8;
+    }
+
+    .empty-state p {
+        color: #999;
+        font-size: 12px;
+        margin-top: 12px;
+    }
+
+    @media (max-width: 650px) {
+        .analytics-header {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .analytics-header h3 {
+            font-size: 20px;
+        }
+
+        .stat-card {
+            min-height: 115px;
+            padding: 17px;
+        }
+
+        .stat-number {
+            font-size: 24px;
+        }
+
+        .content-card {
+            padding: 15px;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<!-- HEADER -->
+
+<div class="analytics-header">
+    <div>
+        <h3>Examination Analytics</h3>
+        <p class="muted mb-0">
+            Monitor examination statistics and student performance.
+        </p>
+    </div>
+
+    <div class="analytics-label">
+        <i class="bi bi-graph-up-arrow"></i>
+        Analytics Overview
+    </div>
+</div>
+
+
+<!-- GENERAL STATISTICS -->
+
+<div class="row g-3 mb-4">
+
+    <div class="col-6 col-xl-3">
+        <div class="stat-card stat-purple">
+            <div class="stat-icon">
+                <i class="bi bi-people-fill"></i>
+            </div>
+
+            <div class="stat-title">Total Students</div>
+            <div class="stat-number">{{ total_students }}</div>
+            <div class="stat-caption">Registered students</div>
+        </div>
+    </div>
+
+    <div class="col-6 col-xl-3">
+        <div class="stat-card stat-blue">
+            <div class="stat-icon">
+                <i class="bi bi-journal-text"></i>
+            </div>
+
+            <div class="stat-title">Total Examinations</div>
+            <div class="stat-number">{{ total_exams }}</div>
+            <div class="stat-caption">Created examinations</div>
+        </div>
+    </div>
+
+    <div class="col-6 col-xl-3">
+        <div class="stat-card stat-orange">
+            <div class="stat-icon">
+                <i class="bi bi-clipboard-check"></i>
+            </div>
+
+            <div class="stat-title">Total Attempts</div>
+            <div class="stat-number">{{ total_attempts }}</div>
+            <div class="stat-caption">Student exam attempts</div>
+        </div>
+    </div>
+
+    <div class="col-6 col-xl-3">
+        <div class="stat-card stat-green">
+            <div class="stat-icon">
+                <i class="bi bi-file-earmark-bar-graph"></i>
+            </div>
+
+            <div class="stat-title">Generated Results</div>
+            <div class="stat-number">{{ total_results }}</div>
+            <div class="stat-caption">Published examination results</div>
+        </div>
+    </div>
+
+</div>
+
+
+<!-- PERFORMANCE STATISTICS -->
+
+<div class="row g-3 mb-4">
+
+    <div class="col-12 col-md-4">
+        <div class="stat-card stat-green">
+            <div class="stat-icon">
+                <i class="bi bi-trophy-fill"></i>
+            </div>
+
+            <div class="stat-title">Passed Students</div>
+            <div class="stat-number">{{ pass_count }}</div>
+            <div class="stat-caption">Successful examination results</div>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-4">
+        <div class="stat-card stat-orange">
+            <div class="stat-icon">
+                <i class="bi bi-graph-down-arrow"></i>
+            </div>
+
+            <div class="stat-title">Failed Students</div>
+            <div class="stat-number">{{ fail_count }}</div>
+            <div class="stat-caption">Unsuccessful examination results</div>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-4">
+        <div class="stat-card stat-purple">
+            <div class="stat-icon">
+                <i class="bi bi-percent"></i>
+            </div>
+
+            <div class="stat-title">Average Percentage</div>
+            <div class="stat-number">{{ average_percentage }}%</div>
+            <div class="stat-caption">Overall student performance</div>
+        </div>
+    </div>
+
+</div>
+
+
+<!-- EXAMINATION PERFORMANCE -->
+
+<div class="content-card">
+
+    <div class="mb-4">
+        <h5 class="section-title">
+            <i class="bi bi-bar-chart-line me-2" style="color: #7626d7;"></i>
+            Examination-wise Performance
+        </h5>
+
+        <p class="section-subtitle mb-0">
+            Analyze student performance across all examinations.
+        </p>
+    </div>
+
+    <div class="table-responsive">
+
+        <table class="table table-hover">
+
+            <thead>
+                <tr>
+                    <th>EXAMINATION</th>
+                    <th>SUBJECT</th>
+                    <th>TOTAL RESULTS</th>
+                    <th>AVERAGE PERCENTAGE</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for exam in examination_performance %}
+
+                <tr>
+                    <td>
+                        <div class="exam-name">
+                            <i class="bi bi-journal-text me-2 text-secondary"></i>
+                            {{ exam.title }}
+                        </div>
+                    </td>
+
+                    <td>
+                        <span class="subject-name">
+                            {{ exam.subject.name }}
+                        </span>
+                    </td>
+
+                    <td>
+                        <span class="badge-purple">
+                            {{ exam.result_count }}
+                        </span>
+                    </td>
+
+                    <td>
+                        {% if exam.average_score != None %}
+                            <span class="badge-green">
+                                {{ exam.average_score|floatformat:2 }}%
+                            </span>
+                        {% else %}
+                            <span class="text-muted">
+                                Not available
+                            </span>
+                        {% endif %}
+                    </td>
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="4" class="empty-state">
+                        <i class="bi bi-bar-chart"></i>
+                        <p class="mb-0">No examination data available.</p>
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+</div>
+
+{% endblock %}

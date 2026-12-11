@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block title %}Subject Details{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid py-4">
+
+    <div class="d-flex justify-content-between mb-4">
+        <div>
+            <h3>{{ subject.name }}</h3>
+            <p class="text-muted">Subject Information</p>
+        </div>
+
+        <a href="{% url 'subject_list' %}"
+           class="btn btn-outline-secondary">
+            Back to Subjects
+        </a>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-body p-4">
+
+            <h5 class="mb-4">Subject Details</h5>
+
+            <p><strong>Subject ID:</strong> {{ subject.id }}</p>
+
+            <p><strong>Subject Name:</strong> {{ subject.name }}</p>
+
+            <p><strong>Subject Code:</strong> {{ subject.subject_code }}</p>
+
+            <p>
+                <strong>Description:</strong>
+                {{ subject.description|default:"No description available" }}
+            </p>
+
+            <p>
+                <strong>Created:</strong>
+                {{ subject.created_at|date:"d M Y" }}
+            </p>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

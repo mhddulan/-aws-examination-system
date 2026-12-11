@@ -1,0 +1,490 @@
+{% extends 'base.html' %}
+
+{% block title %}Question Bank{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+
+    .page-header h2 {
+        font-size: 25px;
+        font-weight: 700;
+        color: #25213a;
+        margin: 0;
+    }
+
+    .page-subtitle {
+        color: #999;
+        font-size: 13px;
+        margin-top: 5px;
+    }
+
+    .btn-purple {
+        background: #7626d7;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        padding: 10px 17px;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+    .btn-purple:hover {
+        background: #5f19b5;
+        color: white;
+    }
+
+    .filter-card,
+    .table-card {
+        background: #fff;
+        border: none;
+        border-radius: 13px;
+        box-shadow: 0 3px 15px rgba(40, 30, 70, 0.05);
+        margin-bottom: 22px;
+    }
+
+    .form-control,
+    .form-select {
+        border: 1px solid #e9e5f0;
+        border-radius: 8px;
+        padding: 10px 12px;
+        font-size: 13px;
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+        border-color: #7626d7;
+        box-shadow: 0 0 0 3px rgba(118, 38, 215, 0.1);
+    }
+
+    .filter-label {
+        display: block;
+        font-size: 12px;
+        font-weight: 600;
+        color: #777;
+        margin-bottom: 7px;
+    }
+
+    .table-card .card-header {
+        background: white;
+        border-bottom: 1px solid #f0edf5;
+        padding: 18px 20px;
+        border-radius: 13px 13px 0 0;
+    }
+
+    .table-card .card-header h5 {
+        font-size: 15px;
+        font-weight: 700;
+        margin: 0;
+        color: #25213a;
+    }
+
+    .table {
+        margin-bottom: 0;
+        vertical-align: middle;
+    }
+
+    .table thead th {
+        background: #faf9fd;
+        color: #888;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        padding: 14px 15px;
+        border-bottom: 1px solid #eeeaf4;
+        white-space: nowrap;
+    }
+
+    .table tbody td {
+        padding: 15px;
+        font-size: 12px;
+        color: #555;
+        border-bottom: 1px solid #f3f1f6;
+    }
+
+    .table tbody tr:hover {
+        background: #fcfaff;
+    }
+
+    .question-id {
+        color: #7626d7;
+        font-weight: 700;
+    }
+
+    .subject-badge {
+        display: inline-block;
+        background: #f0e5ff;
+        color: #7626d7;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .marks-badge {
+        background: #e1f4ff;
+        color: #1680b5;
+        padding: 5px 9px;
+        border-radius: 6px;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    .negative-badge {
+        background: #fff0e8;
+        color: #e17b35;
+        padding: 5px 9px;
+        border-radius: 6px;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    .btn-action {
+        padding: 6px 10px;
+        border-radius: 6px;
+        font-size: 11px;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-block;
+        margin: 2px;
+        white-space: nowrap;
+    }
+
+    .btn-edit {
+        background: #fff0e8;
+        color: #d97832;
+    }
+
+    .btn-edit:hover {
+        background: #ffe2d2;
+        color: #c26020;
+    }
+
+    .btn-delete {
+        background: #ffe8e8;
+        color: #dc4545;
+    }
+
+    .btn-delete:hover {
+        background: #ffd6d6;
+        color: #bd2929;
+    }
+
+    .empty-state {
+        padding: 45px 15px !important;
+        text-align: center;
+        color: #999 !important;
+    }
+
+    .empty-state i {
+        font-size: 35px;
+        color: #c9b1e8;
+        display: block;
+        margin-bottom: 10px;
+    }
+
+    .btn-reset {
+        border-radius: 8px;
+        padding: 10px 13px;
+    }
+
+    @media (max-width: 768px) {
+        .page-header {
+            align-items: flex-start;
+        }
+
+        .page-header h2 {
+            font-size: 21px;
+        }
+
+        .filter-card .card-body {
+            padding: 18px !important;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<!-- Page Header -->
+<div class="page-header">
+
+    <div>
+        <h2>Question Bank</h2>
+
+        <div class="page-subtitle">
+            Manage, search and organize examination questions.
+        </div>
+    </div>
+
+    <a href="{% url 'question_add' %}" class="btn btn-purple">
+        <i class="bi bi-plus-lg me-1"></i>
+        Add Question
+    </a>
+
+</div>
+
+
+<!-- Messages -->
+{% for message in messages %}
+<div class="alert alert-success alert-dismissible fade show" role="alert">
+
+    {{ message }}
+
+    <button type="button"
+            class="btn-close"
+            data-bs-dismiss="alert"
+            aria-label="Close">
+    </button>
+
+</div>
+{% endfor %}
+
+
+<!-- Search and Filter -->
+<div class="card filter-card">
+
+    <div class="card-body p-4">
+
+        <form method="GET" class="row g-3 align-items-end">
+
+            <!-- Search -->
+            <div class="col-md-5">
+
+                <label class="filter-label">
+                    Search Questions
+                </label>
+
+                <input type="text"
+                       name="search"
+                       class="form-control"
+                       placeholder="Search questions..."
+                       value="{{ search }}">
+
+            </div>
+
+
+            <!-- Subject Filter -->
+            <div class="col-md-4">
+
+                <label class="filter-label">
+                    Filter by Subject
+                </label>
+
+                <select name="subject" class="form-select">
+
+                    <option value="">
+                        All Subjects
+                    </option>
+
+                    {% for subject in subjects %}
+
+                    <option value="{{ subject.id }}"
+                        {% if selected_subject == subject.id|stringformat:"s" %}
+                            selected
+                        {% endif %}>
+
+                        {{ subject.name }}
+
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+
+            <!-- Search and Reset -->
+            <div class="col-md-3 d-flex gap-2">
+
+                <button type="submit"
+                        class="btn btn-purple flex-grow-1">
+
+                    <i class="bi bi-search me-1"></i>
+                    Search
+
+                </button>
+
+                <a href="{% url 'question_list' %}"
+                   class="btn btn-light border btn-reset"
+                   title="Reset filters">
+
+                    <i class="bi bi-arrow-counterclockwise"></i>
+
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<!-- Questions Table -->
+<div class="card table-card">
+
+
+    <!-- Table Header -->
+    <div class="card-header d-flex justify-content-between align-items-center">
+
+        <h5>
+            <i class="bi bi-journal-text me-2"
+               style="color:#7626d7;">
+            </i>
+
+            All Questions
+        </h5>
+
+        <span class="subject-badge">
+            {{ questions|length }} Questions
+        </span>
+
+    </div>
+
+
+    <!-- Table Body -->
+    <div class="card-body p-0">
+
+        <div class="table-responsive">
+
+            <table class="table table-hover">
+
+                <thead>
+
+                    <tr>
+                        <th>ID</th>
+                        <th>Subject</th>
+                        <th>Question</th>
+                        <th>Correct Answer</th>
+                        <th>Marks</th>
+                        <th>Negative Marks</th>
+                        <th>Actions</th>
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    {% for question in questions %}
+
+                    <tr>
+
+                        <!-- Question ID -->
+                        <td>
+                            <span class="question-id">
+                                #{{ question.id }}
+                            </span>
+                        </td>
+
+
+                        <!-- Subject -->
+                        <td>
+                            <span class="subject-badge">
+                                {{ question.subject.name }}
+                            </span>
+                        </td>
+
+
+                        <!-- Question -->
+                        <td style="min-width:220px;">
+
+                            {{ question.question_text|truncatewords:12 }}
+
+                        </td>
+
+
+                        <!-- Correct Answer -->
+                        <td>
+                            {{ question.get_correct_option_display }}
+                        </td>
+
+
+                        <!-- Marks -->
+                        <td>
+                            <span class="marks-badge">
+                                {{ question.marks }}
+                            </span>
+                        </td>
+
+
+                        <!-- Negative Marks -->
+                        <td>
+                            <span class="negative-badge">
+                                {{ question.negative_marks }}
+                            </span>
+                        </td>
+
+
+                        <!-- Actions -->
+                        <td style="min-width:140px;">
+
+                            <a href="{% url 'question_edit' question.id %}"
+                               class="btn-action btn-edit">
+
+                                <i class="bi bi-pencil-square"></i>
+                                Edit
+
+                            </a>
+
+                            <a href="{% url 'question_delete' question.id %}"
+                               class="btn-action btn-delete">
+
+                                <i class="bi bi-trash"></i>
+                                Delete
+
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+
+                    {% empty %}
+
+                    <!-- Empty State -->
+                    <tr>
+
+                        <td colspan="7" class="empty-state">
+
+                            <i class="bi bi-journal-x"></i>
+
+                            <strong>
+                                No questions available.
+                            </strong>
+
+                            <div class="mt-1">
+                                Add a question or change your search filters.
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

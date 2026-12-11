@@ -1,0 +1,376 @@
+{% extends 'base.html' %}
+
+{% block title %}Examination Instructions{% endblock %}
+
+{% block extra_css %}
+<style>
+    .instructions-container {
+        max-width: 850px;
+        margin: 20px auto;
+    }
+
+    .instructions-card {
+        background: white;
+        border: none;
+        border-radius: 15px;
+        box-shadow: 0 4px 20px rgba(40, 30, 70, 0.06);
+        overflow: hidden;
+    }
+
+    .instructions-header {
+        background: #7626d7;
+        color: white;
+        padding: 25px 28px;
+    }
+
+    .instructions-header h3 {
+        font-size: 21px;
+        font-weight: 700;
+        margin: 0;
+    }
+
+    .instructions-header p {
+        font-size: 12px;
+        margin: 7px 0 0;
+        opacity: 0.85;
+    }
+
+    .instructions-body {
+        padding: 28px;
+    }
+
+    .exam-title {
+        font-size: 23px;
+        font-weight: 700;
+        color: #25213a;
+        margin-bottom: 20px;
+    }
+
+    .exam-details {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+
+    .detail-box {
+        background: #f8f6fc;
+        border: 1px solid #eee8f6;
+        border-radius: 10px;
+        padding: 15px;
+    }
+
+    .detail-label {
+        color: #999;
+        font-size: 11px;
+        font-weight: 600;
+        margin-bottom: 7px;
+    }
+
+    .detail-value {
+        color: #7626d7;
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    .section-heading {
+        color: #25213a;
+        font-size: 16px;
+        font-weight: 700;
+        margin-bottom: 15px;
+    }
+
+    .instructions-content {
+        color: #666;
+        font-size: 13px;
+        line-height: 1.8;
+        margin-bottom: 25px;
+    }
+
+    .security-card {
+        background: #fff9f1;
+        border: 1px solid #ffe8d2;
+        border-radius: 11px;
+        padding: 20px;
+        margin-bottom: 22px;
+    }
+
+    .security-heading {
+        color: #c66b35;
+        font-size: 15px;
+        font-weight: 700;
+        margin-bottom: 15px;
+    }
+
+    .security-list {
+        padding-left: 22px;
+        margin: 0;
+        color: #765d49;
+        font-size: 12px;
+        line-height: 2;
+    }
+
+    .security-list li {
+        padding-left: 5px;
+    }
+
+    .security-list li::marker {
+        color: #e58b45;
+    }
+
+    .attempt-alert {
+        background: #eaf5ff;
+        color: #2876ad;
+        border: 1px solid #d4eaff;
+        border-radius: 9px;
+        padding: 14px 16px;
+        font-size: 13px;
+        margin-bottom: 22px;
+    }
+
+    .exam-actions {
+        margin-top: 25px;
+    }
+
+    .btn-start {
+        display: block;
+        width: 100%;
+        background: #7626d7;
+        color: white;
+        border: none;
+        border-radius: 9px;
+        padding: 14px;
+        font-size: 15px;
+        font-weight: 700;
+    }
+
+    .btn-start:hover {
+        background: #5f19b5;
+        color: white;
+    }
+
+    .btn-cancel {
+        display: block;
+        width: 100%;
+        text-align: center;
+        background: #f3f1f6;
+        color: #666;
+        border-radius: 9px;
+        padding: 12px;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        margin-top: 10px;
+    }
+
+    .btn-cancel:hover {
+        background: #e8e4ef;
+        color: #333;
+    }
+
+    .security-note {
+        font-size: 11px;
+        color: #999;
+        text-align: center;
+        margin-top: 15px;
+    }
+
+    @media (max-width: 576px) {
+        .instructions-body {
+            padding: 20px;
+        }
+
+        .exam-details {
+            grid-template-columns: 1fr;
+        }
+
+        .exam-title {
+            font-size: 20px;
+        }
+
+        .instructions-header {
+            padding: 20px;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="instructions-container">
+
+    <div class="card instructions-card">
+
+        <!-- Header -->
+        <div class="instructions-header">
+
+            <h3>
+                <i class="bi bi-journal-check me-2"></i>
+                Examination Instructions
+            </h3>
+
+            <p>
+                Read all instructions carefully before starting your examination.
+            </p>
+
+        </div>
+
+
+        <div class="instructions-body">
+
+            <!-- Exam Title -->
+            <h2 class="exam-title">
+                {{ exam.title }}
+            </h2>
+
+
+            <!-- Examination Details -->
+            <div class="exam-details">
+
+                <div class="detail-box">
+
+                    <div class="detail-label">
+                        <i class="bi bi-book me-1"></i>
+                        Subject
+                    </div>
+
+                    <div class="detail-value">
+                        {{ exam.subject.name }}
+                    </div>
+
+                </div>
+
+
+                <div class="detail-box">
+
+                    <div class="detail-label">
+                        <i class="bi bi-clock me-1"></i>
+                        Duration
+                    </div>
+
+                    <div class="detail-value">
+                        {{ exam.duration }} Minutes
+                    </div>
+
+                </div>
+
+
+                <div class="detail-box">
+
+                    <div class="detail-label">
+                        <i class="bi bi-award me-1"></i>
+                        Total Marks
+                    </div>
+
+                    <div class="detail-value">
+                        {{ exam.total_marks }}
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- Instructions -->
+            <h5 class="section-heading">
+                <i class="bi bi-info-circle me-2"
+                   style="color:#7626d7;"></i>
+                Examination Instructions
+            </h5>
+
+            <div class="instructions-content">
+                {{ exam.instructions|linebreaks }}
+            </div>
+
+
+            <!-- Security Rules -->
+            <div class="security-card">
+
+                <h5 class="security-heading">
+                    <i class="bi bi-shield-lock me-2"></i>
+                    Examination Security Rules
+                </h5>
+
+                <ul class="security-list">
+
+                    <li>Do not switch to another browser tab.</li>
+
+                    <li>Do not navigate away from the examination page.</li>
+
+                    <li>Switching tabs will trigger automatic submission.</li>
+
+                    <li>Browser Back navigation will trigger automatic submission.</li>
+
+                    <li>Submit your answers before the timer expires.</li>
+
+                </ul>
+
+            </div>
+
+
+            <!-- Existing Attempt -->
+            {% if attempt %}
+
+            <div class="attempt-alert">
+
+                <i class="bi bi-info-circle-fill me-2"></i>
+
+                You already have an examination attempt in progress.
+                You can continue that attempt.
+
+            </div>
+
+            {% endif %}
+
+
+            <!-- Start Examination -->
+            <div class="exam-actions">
+
+                <form method="POST"
+                      action="{% url 'start_exam' exam.id %}">
+
+                    {% csrf_token %}
+
+                    <button type="submit" class="btn-start">
+
+                        {% if attempt %}
+
+                            <i class="bi bi-play-circle me-2"></i>
+                            Continue Examination
+
+                        {% else %}
+
+                            <i class="bi bi-play-fill me-2"></i>
+                            Start Examination
+
+                        {% endif %}
+
+                    </button>
+
+                </form>
+
+
+                <a href="{% url 'available_exams' %}"
+                   class="btn-cancel">
+
+                    <i class="bi bi-arrow-left me-1"></i>
+                    Cancel
+
+                </a>
+
+            </div>
+
+
+            <div class="security-note">
+                <i class="bi bi-shield-check me-1"></i>
+                Please ensure a stable internet connection before starting.
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
