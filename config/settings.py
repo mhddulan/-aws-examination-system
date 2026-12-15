@@ -33,7 +33,9 @@ ALLOWED_HOSTS = [
     '127.0.0.1',
 ]
 
-
+CSRF_TRUSTED_ORIGINS = [
+    'http://34.238.250.188',
+]
 # Application definition
 
 INSTALLED_APPS = [
