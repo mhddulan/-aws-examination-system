@@ -22,6 +22,11 @@ class Examination(models.Model):
     description = models.TextField(blank=True)
 
     instructions = models.TextField(blank=True)
+    instruction_attachment = models.FileField(
+    upload_to='examinations/instructions/',
+    blank=True,
+    null=True
+    )
 
     questions = models.ManyToManyField(
         Question,

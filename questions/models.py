@@ -18,6 +18,11 @@ class Question(models.Model):
     )
 
     question_text = models.TextField()
+    question_attachment = models.FileField(
+    upload_to='questions/attachments/',
+    blank=True,
+    null=True
+    )
 
     option_a = models.CharField(max_length=500)
     option_b = models.CharField(max_length=500)
