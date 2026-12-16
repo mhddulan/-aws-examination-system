@@ -55,6 +55,7 @@ INSTALLED_APPS = [
     'results',
     'dashboard',
     'teachers',
+'storages',
         # New security application
     # 'proctoring',
 ]
@@ -148,12 +149,16 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
-
+# Amazon SES Email Configuration
 MAILERS = {
-    'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
+    "default": {
+        "BACKEND": "config.email_backend.AmazonSESEmailBackend",
     },
 }
+
+DEFAULT_FROM_EMAIL = "dulanpc1@gmail.com"
+SERVER_EMAIL = DEFAULT_FROM_EMAIL
+AWS_SES_REGION_NAME = "us-east-1"
 # Authentication Settings
 
 LOGIN_URL = '/admin/login/'
@@ -161,3 +166,19 @@ LOGIN_URL = '/admin/login/'
 LOGIN_REDIRECT_URL = '/admin-dashboard/'
 
 LOGOUT_REDIRECT_URL = '/admin/login/'
+STORAGES = {
+    "default": {
+        "BACKEND": "storages.backends.s3.S3Storage",
+    },
+    "staticfiles": {
+        "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
+    },
+}
+# AWS S3 Configuration
+
+AWS_STORAGE_BUCKET_NAME = 'aws-exam-system-dulan-2026'
+AWS_S3_REGION_NAME = 'us-east-1'
+
+AWS_S3_FILE_OVERWRITE = False
+AWS_DEFAULT_ACL = None
+AWS_QUERYSTRING_AUTH = True
