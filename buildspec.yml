@@ -1,5 +1,9 @@
 version: 0.2
 
+env:
+  variables:
+    SECRET_KEY: "ci-only-dummy-secret-key-not-for-production"
+
 phases:
   install:
     runtime-versions:
