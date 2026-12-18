@@ -100,13 +100,23 @@ WSGI_APPLICATION = 'config.wsgi.application'
 import os
 import dj_database_url
 from decouple import config
-DATABASES = {
-    'default': dj_database_url.parse(
-        config('DATABASE_URL'),
-        conn_max_age=600,
-        ssl_require=True
-    )
-}
+
+DATABASE_URL = config('DATABASE_URL')
+
+if DATABASE_URL.startswith('sqlite'):
+    DATABASES = {
+        'default': dj_database_url.parse(
+            DATABASE_URL,
+        )
+    }
+else:
+    DATABASES = {
+        'default': dj_database_url.parse(
+            DATABASE_URL,
+            conn_max_age=600,
+            ssl_require=True
+        )
+    }
 # Password validation
 # https://docs.djangoproject.com/en/6.1/ref/settings/#auth-password-validators
 
